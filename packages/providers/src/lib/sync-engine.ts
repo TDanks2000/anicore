@@ -335,6 +335,7 @@ export class SyncEngine {
       id: number,
       index: number,
       reportIssue: (kind: "rate-limit" | "error") => void,
+      bar: ProgressBar,
     ) => Promise<TFetched>,
     processFn: (
       id: number,
@@ -425,7 +426,7 @@ export class SyncEngine {
         try {
           result = {
             status: "fulfilled",
-            value: await fetchFn(id, batchIndices[j]!, (kind) => recordFetchIssue(j, kind)),
+            value: await fetchFn(id, batchIndices[j]!, (kind) => recordFetchIssue(j, kind), bar),
           };
         } catch (reason) {
           result = { status: "rejected", reason };
@@ -463,7 +464,7 @@ export class SyncEngine {
           bar.finish();
           return stats;
         }
-        fetchBudgetCost += Math.max(0, getFetchBudgetCost?.(id) ?? 1);
+        fetchBudgetCost = Math.max(fetchBudgetCost, getFetchBudgetCost?.(id) ?? 1);
         let outcome: SyncOutcome;
         let extra: Record<string, number> | undefined;
 
@@ -497,7 +498,7 @@ export class SyncEngine {
       i = batchEnd;
 
       if (i < endIndex) {
-        // Budget: batchSize fetches × rateLimitMs each, counting from batch start
+        // Fetches of a batch share requests, so its budget is that of its costliest ID.
         const elapsed = Date.now() - batchStart;
         const sleepMs = Math.max(0, fetchBudgetCost * activeRateLimitMs - elapsed);
         if (sleepMs > 0) {

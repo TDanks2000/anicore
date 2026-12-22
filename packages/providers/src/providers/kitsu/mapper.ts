@@ -1,3 +1,4 @@
+import { cleanSynopsis } from "../episode-fields";
 import type { ProviderAnimeData, ProviderEpisodeData } from "../types";
 import type { KitsuEpisodeNode, KitsuSearchNode } from "./client";
 
@@ -81,8 +82,7 @@ function mapEpisode(ep: KitsuEpisodeNode & { number: number }): MappedEpisode {
     title: ep.titles?.canonical ?? ep.titles?.romanized ?? ep.titles?.translated ?? null,
     titleRomaji: ep.titles?.romanized ?? null,
     titleEnglish: ep.titles?.translated ?? null,
-    description:
-      ep.description?.en ?? (ep.description ? Object.values(ep.description)[0] : null) ?? null,
+    description: cleanSynopsis(ep.description?.en),
     airDate: ep.releasedAt?.slice(0, 10) ?? null,
     lengthMinutes: kitsuSecondsToMinutes(ep.length),
     thumbnail: ep.thumbnail?.original?.url ?? null,

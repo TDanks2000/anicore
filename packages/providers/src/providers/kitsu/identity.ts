@@ -19,5 +19,5 @@ export function formatKitsuIdentityConflict(
     .map((mapping) => `${mapping.providerId} (${mapping.source}/${mapping.confidence})`)
     .join(", ");
 
-  return `Refusing to add Kitsu mapping ${incomingProviderId}: this anime already has a different Kitsu identity (${existing}). Resolve the existing mapping explicitly before rematching.`;
+  return `Refusing to add Kitsu mapping ${incomingProviderId}: this anime already has a different Kitsu identity (${existing}). The existing mapping is kept.`;
 }

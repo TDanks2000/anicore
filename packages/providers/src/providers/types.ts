@@ -78,6 +78,13 @@ export interface ProviderEpisodeData {
   providerEpisodeNumber?: string | null;
 }
 
+/** An episode still published with the anime record itself. */
+export interface ProviderEpisodeStill {
+  number: number;
+  title: string | null;
+  thumbnail: string;
+}
+
 export interface ProviderAnimeData {
   provider: ProviderName;
   providerId: string;
@@ -129,4 +136,5 @@ export interface ProviderAnimeData {
   externalLinks?: ProviderExternalLink[];
   relations?: ProviderRelation[];
   authoritativeMappings?: ProviderAuthoritativeMapping[];
+  episodeStills?: ProviderEpisodeStill[];
 }

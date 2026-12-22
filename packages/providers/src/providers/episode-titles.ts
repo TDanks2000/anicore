@@ -7,6 +7,7 @@ import {
 import type { ProviderEpisodeSegment } from "@anicore/db/provider-segments";
 import { animeMappings, episodeMappings, episodes } from "@anicore/db/schema";
 import { and, eq, sql } from "drizzle-orm";
+import { log } from "../lib/logger";
 import { fetchTvdbEpisodeTitles } from "./thetvdb/episodes";
 import { fetchTmdbEpisodeTitles } from "./tmdb/episodes";
 import type { ProviderAnimeData } from "./types";
@@ -22,6 +23,7 @@ interface EpisodeRow {
   synopsis: string | null;
   airDate: string | null;
   seasonNumber: number | null;
+  thumbnail: string | null;
 }
 
 interface EpisodeTitlePreviewRow {
@@ -32,6 +34,7 @@ interface EpisodeTitlePreviewRow {
   synopsis?: string | null;
   airDate?: string | null;
   seasonNumber?: number | null;
+  thumbnail?: string | null;
 }
 
 interface EpisodeTitleMatch {
@@ -41,6 +44,7 @@ interface EpisodeTitleMatch {
   title: string;
   description?: string | null;
   airDate?: string | null;
+  thumbnail?: string | null;
   providerUrl?: string | null;
 }
 
@@ -70,7 +74,7 @@ export interface EpisodeTitleEnrichmentPreview {
   sourcesUsed: Array<"thetvdb" | "tmdb">;
   errors: string[];
   episodeRowsSource: "database" | "provided";
-  skippedReason?: "no-anime-id" | "no-episode-rows" | "no-missing-titles";
+  skippedReason?: "no-anime-id" | "no-episode-rows" | "complete";
   matches: Array<{
     provider: "thetvdb" | "tmdb";
     seasonNumber: number;
@@ -139,17 +143,14 @@ async function loadEpisodeRows(animeId: number): Promise<EpisodeRow[]> {
       synopsis: episodes.synopsis,
       airDate: episodes.airDate,
       seasonNumber: episodes.seasonNumber,
+      thumbnail: episodes.thumbnail,
     })
     .from(episodes)
     .where(eq(episodes.animeId, animeId));
 }
 
-function isTitleMissing(row: EpisodeRow): boolean {
-  return !row.title && !row.titleEnglish && !row.titleRomaji;
-}
-
-function isPreviewTitleMissing(row: EpisodeTitlePreviewRow): boolean {
-  return !row.title && !row.titleEnglish && !row.titleRomaji;
+function isIncomplete(row: EpisodeRow): boolean {
+  return (!row.title && !row.titleEnglish && !row.titleRomaji) || !row.thumbnail;
 }
 
 function toPreviewRows(rows: EpisodeTitlePreviewRow[]): EpisodeRow[] {
@@ -162,10 +163,15 @@ function toPreviewRows(rows: EpisodeTitlePreviewRow[]): EpisodeRow[] {
     synopsis: row.synopsis ?? null,
     airDate: row.airDate ?? null,
     seasonNumber: row.seasonNumber ?? null,
+    thumbnail: row.thumbnail ?? null,
   }));
 }
 
-async function upsertAnimeSourceMapping(animeId: number, match: TitleSourceMatch): Promise<void> {
+/** False when the provider season already belongs to another anime. */
+async function upsertAnimeSourceMapping(
+  animeId: number,
+  match: TitleSourceMatch,
+): Promise<boolean> {
   const [mapping] = await db
     .insert(animeMappings)
     .values({
@@ -196,11 +202,7 @@ async function upsertAnimeSourceMapping(animeId: number, match: TitleSourceMatch
     })
     .returning({ animeId: animeMappings.animeId });
 
-  if (!mapping) {
-    throw new Error(
-      `${match.provider} mapping ${match.animeProviderId} already belongs to another anime`,
-    );
-  }
+  return mapping !== undefined;
 }
 
 async function applySourceMatch(
@@ -211,14 +213,17 @@ async function applySourceMatch(
   const rowsByNumber = new Map(rows.map((row) => [row.number, row]));
   let updated = 0;
 
-  if (match.mappingMode !== "segmented") {
-    await upsertAnimeSourceMapping(animeId, match);
+  if (match.mappingMode !== "segmented" && !(await upsertAnimeSourceMapping(animeId, match))) {
+    log.warn(
+      `${match.provider} ${match.animeProviderId} already belongs to another anime; anime ${animeId} is not enriched from it`,
+    );
+    return 0;
   }
 
   for (const episode of match.episodes) {
     const localEpisodeNumber = episode.localEpisodeNumber ?? Number(episode.providerEpisodeNumber);
     const row = rowsByNumber.get(localEpisodeNumber);
-    if (!row || !isTitleMissing(row)) {
+    if (!row || !isIncomplete(row)) {
       continue;
     }
 
@@ -258,11 +263,8 @@ async function applySourceMatch(
       })
       .returning({ episodeId: episodeMappings.episodeId });
 
-    if (!mapping) {
-      throw new Error(
-        `${match.provider} episode mapping ${episode.providerEpisodeId} already belongs to another episode`,
-      );
-    }
+    // Linked to another episode already, so its metadata is not this one's.
+    if (!mapping) continue;
 
     await db
       .update(episodes)
@@ -271,13 +273,15 @@ async function applySourceMatch(
         titleEnglish: row.titleEnglish ?? episode.title,
         synopsis: row.synopsis ?? episode.description ?? null,
         airDate: row.airDate ?? episode.airDate ?? null,
+        thumbnail: row.thumbnail ?? episode.thumbnail ?? null,
         seasonNumber: row.seasonNumber ?? match.seasonNumber,
         updatedAt: new Date(),
       })
       .where(eq(episodes.id, row.id));
 
-    row.title = episode.title;
-    row.titleEnglish = episode.title;
+    row.title = row.title ?? episode.title;
+    row.titleEnglish = row.titleEnglish ?? episode.title;
+    row.thumbnail = row.thumbnail ?? episode.thumbnail ?? null;
     row.synopsis = row.synopsis ?? episode.description ?? null;
     row.airDate = row.airDate ?? episode.airDate ?? null;
     row.seasonNumber = row.seasonNumber ?? match.seasonNumber;
@@ -292,7 +296,7 @@ export async function enrichEpisodeTitlesForAnime(
   anilistData: ProviderAnimeData,
 ): Promise<EpisodeTitleEnrichmentResult> {
   const rows = await loadEpisodeRows(animeId);
-  if (!rows.length || rows.every((row) => !isTitleMissing(row))) {
+  if (!rows.length || rows.every((row) => !isIncomplete(row))) {
     return { updated: 0, sourcesUsed: [] };
   }
 
@@ -314,7 +318,7 @@ export async function enrichEpisodeTitlesForAnime(
     }
   }
 
-  if (rows.some((row) => isTitleMissing(row))) {
+  if (rows.some((row) => isIncomplete(row))) {
     let tmdbMatch: TitleSourceMatch | null = null;
     try {
       tmdbMatch = await fetchTmdbEpisodeTitles(context);
@@ -369,13 +373,13 @@ export async function previewEpisodeTitleEnrichment(
     };
   }
 
-  if (rows.every((row) => !isPreviewTitleMissing(row))) {
+  if (rows.every((row) => !isIncomplete(row))) {
     return {
       possibleUpdates: 0,
       sourcesUsed: [],
       errors: [],
       episodeRowsSource,
-      skippedReason: "no-missing-titles",
+      skippedReason: "complete",
       matches: [],
     };
   }
@@ -405,7 +409,7 @@ export async function previewEpisodeTitleEnrichment(
       .map((ep) =>
         rows.find((r) => r.number === (ep.localEpisodeNumber ?? Number(ep.providerEpisodeNumber))),
       )
-      .filter((r): r is EpisodeRow => r !== undefined && isTitleMissing(r));
+      .filter((r): r is EpisodeRow => r !== undefined && isIncomplete(r));
 
     for (const row of matchedRows) coveredByTvdb.add(row.number);
 
@@ -422,9 +426,7 @@ export async function previewEpisodeTitleEnrichment(
   }
 
   // Only try TMDB if gaps remain after TVDB (same condition as real sync).
-  const hasRemainingGaps = rows.some(
-    (row) => isTitleMissing(row) && !coveredByTvdb.has(row.number),
-  );
+  const hasRemainingGaps = rows.some((row) => isIncomplete(row) && !coveredByTvdb.has(row.number));
   if (hasRemainingGaps) {
     let tmdbMatch: TitleSourceMatch | null = null;
     try {
@@ -441,7 +443,7 @@ export async function previewEpisodeTitleEnrichment(
         )
         .filter(
           (r): r is EpisodeRow =>
-            r !== undefined && isTitleMissing(r) && !coveredByTvdb.has(r.number),
+            r !== undefined && isIncomplete(r) && !coveredByTvdb.has(r.number),
         );
 
       if (matchedRows.length > 0) {

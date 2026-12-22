@@ -162,7 +162,11 @@ function createDb() {
       : withProcessLock(async () => {
           const started = performanceEnabled() ? performance.now() : null;
           try {
-            return await insideTransaction.run(true, () => transaction(callback, config));
+            // SQLite can also refuse the COMMIT itself. That rolls everything back,
+            // so the callback runs again from the start and must only touch the database.
+            return await retryWhileBusy(() =>
+              insideTransaction.run(true, () => transaction(callback, config)),
+            );
           } finally {
             if (started !== null) recordDuration("db.transaction", performance.now() - started);
           }

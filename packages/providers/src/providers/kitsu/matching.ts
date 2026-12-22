@@ -126,6 +126,15 @@ export function isAuthoritativeMatch(node: KitsuSearchNode, hints: MatchHints): 
   );
 }
 
+/** Whether Kitsu itself says this record is a different anime than the hinted one. */
+export function contradictsCrossReferences(node: KitsuSearchNode, hints: MatchHints): boolean {
+  if (isAuthoritativeMatch(node, hints)) return false;
+  return Boolean(
+    (hints.anilistId && anilistMappingsFor(node).length) ||
+      (hints.malId && malMappingsFor(node).length),
+  );
+}
+
 export function kitsuSearchTitles(hints: MatchHints): { primary: string[]; fallback: string[] } {
   const seen = new Set<string>();
   const unique = (values: Array<string | null | undefined>): string[] => {

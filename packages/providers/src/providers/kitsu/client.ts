@@ -1,45 +1,71 @@
-import { formatHttpError } from "../../lib/http";
+import { formatHttpError, isCloudflareBlock, isCloudflareChallenge } from "../../lib/http";
 import { log } from "../../lib/logger";
 
 const KITSU_GRAPHQL_URL = "https://kitsu.io/api/graphql";
+const CHALLENGE_COOLDOWN_MS = 15 * 60_000;
+
+let blockedUntil = 0;
+
+/** An upstream access challenge: nothing is known about the requested record. */
+export class KitsuAccessBlockedError extends Error {
+  constructor(public readonly retryAt: number) {
+    super(
+      `Kitsu access blocked: refused by Cloudflare; retry after ${new Date(retryAt).toISOString()}`,
+    );
+  }
+}
+
+/** Test seam: forget an earlier access challenge. */
+export function resetKitsuAccess(): void {
+  blockedUntil = 0;
+}
+
+// Kitsu resolves localized maps to `{}` unless the wanted locales are named.
+const ANIME_FIELDS = `
+id
+slug
+season
+startDate
+endDate
+subtype
+status
+episodeCount
+episodeLength
+averageRating
+userCount
+userCountRank
+averageRatingRank
+ageRating
+titles {
+  romanized
+  translated
+  original
+  localized(locales: ["*"])
+  alternatives
+}
+mappings(first: 100) {
+  pageInfo { hasNextPage }
+  nodes {
+    externalId
+    externalSite
+  }
+}
+posterImage { original { url } }
+bannerImage { original { url } }
+`.trim();
 
 // Lean search query — no episodes, so we can fetch 10 candidates without blowing up payload
 const ANIME_SEARCH_QUERY = `
 query($title: String!) {
   searchAnimeByTitle(first: 10, title: $title) {
-    nodes {
-      id
-      slug
-      season
-      startDate
-      endDate
-      subtype
-      status
-      episodeCount
-      episodeLength
-      averageRating
-      userCount
-      userCountRank
-      averageRatingRank
-      ageRating
-      titles {
-        romanized
-        translated
-        original
-        localized
-        alternatives
-      }
-      mappings(first: 100) {
-        pageInfo { hasNextPage }
-        nodes {
-          externalId
-          externalSite
-        }
-      }
-      posterImage { original { url } }
-      bannerImage { original { url } }
-    }
+    nodes { ${ANIME_FIELDS} }
   }
+}
+`.trim();
+
+const ANIME_BY_ID_QUERY = `
+query($id: ID!) {
+  findAnimeById(id: $id) { ${ANIME_FIELDS} }
 }
 `.trim();
 
@@ -57,9 +83,9 @@ query($id: ID!) {
         titles {
           romanized
           translated
-          localized
+          localized(locales: ["*"])
         }
-        description
+        description(locales: ["en"])
         thumbnail { original { url } }
       }
     }
@@ -141,6 +167,7 @@ async function gql<T>(
   variables: Record<string, unknown>,
   expectedErrors?: RegExp,
 ): Promise<T> {
+  if (blockedUntil > Date.now()) throw new KitsuAccessBlockedError(blockedUntil);
   const res = await fetch(KITSU_GRAPHQL_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -148,6 +175,10 @@ async function gql<T>(
     signal: AbortSignal.timeout(15_000),
   });
 
+  if ((await isCloudflareBlock(res)) || (await isCloudflareChallenge(res))) {
+    blockedUntil = Date.now() + CHALLENGE_COOLDOWN_MS;
+    throw new KitsuAccessBlockedError(blockedUntil);
+  }
   if (!res.ok) {
     throw new Error(await formatHttpError("Kitsu GraphQL request failed", res));
   }
@@ -196,6 +227,11 @@ export async function searchKitsuByTitle(title: string): Promise<KitsuSearchNode
   return (data?.searchAnimeByTitle?.nodes ?? []).filter(
     (node): node is KitsuSearchNode => node !== null,
   );
+}
+
+export async function fetchKitsuAnime(id: string): Promise<KitsuSearchNode | null> {
+  const data = await gql<{ findAnimeById: KitsuSearchNode | null }>(ANIME_BY_ID_QUERY, { id });
+  return data.findAnimeById;
 }
 
 export async function fetchKitsuEpisodes(kitsuId: string): Promise<KitsuEpisodeNode[]> {

@@ -1,5 +1,6 @@
-import { formatHttpError } from "../../lib/http";
+import { formatHttpError, isCloudflareBlock, isCloudflareChallenge } from "../../lib/http";
 import { waitForProvider } from "../../lib/provider-wait";
+import { cleanSynopsis } from "../episode-fields";
 
 const BASE = "https://www.crunchyroll.com";
 // The public web client's anonymous grant: catalogue metadata only, no account.
@@ -8,6 +9,8 @@ const ANONYMOUS_CLIENT = "Basic Y3Jfd2ViOg==";
 const USER_AGENT = "anicore/0.1 (+https://github.com/TDanks2000/anicore)";
 const DEVICE_ID = crypto.randomUUID();
 const CHALLENGE_COOLDOWN_MS = 15 * 60_000;
+/** The owner refuses this network on purpose, so asking again soon is pointless. */
+const BLOCK_COOLDOWN_MS = 6 * 60 * 60_000;
 const RATE_MS = 300;
 const GUID = /^[A-Z0-9]{6,40}$/;
 
@@ -40,6 +43,9 @@ export interface CrunchyrollEpisode {
   /** UTC calendar date of the original broadcast, when Crunchyroll records one. */
   airDate: string | null;
   durationMs: number | null;
+  description: string | null;
+  /** Largest still Crunchyroll publishes for the episode. */
+  thumbnail: string | null;
   audioLocales: string[];
   subtitleLocales: string[];
 }
@@ -49,14 +55,14 @@ let queue: Promise<void> = Promise.resolve();
 let lastRequestAt = 0;
 let blockedUntil = 0;
 
-/** An upstream access challenge, never a successful empty catalogue. */
+/** An upstream access challenge or network block, never a successful empty catalogue. */
 export class CrunchyrollAccessBlockedError extends Error {
   constructor(
     public readonly retryAt: number,
     status?: number,
   ) {
     super(
-      `Crunchyroll access blocked: Cloudflare challenge${status ? ` (HTTP ${status})` : ""}; ` +
+      `Crunchyroll access blocked: refused by Cloudflare${status ? ` (HTTP ${status})` : ""}; ` +
         `retry after ${new Date(retryAt).toISOString()}. Existing evidence is preserved; other language providers can continue.`,
     );
   }
@@ -66,34 +72,10 @@ function assertAccessAvailable(): void {
   if (blockedUntil > Date.now()) throw new CrunchyrollAccessBlockedError(blockedUntil);
 }
 
-async function assertNotChallenged(response: Response): Promise<void> {
-  let challenged = response.headers.get("cf-mitigated")?.toLowerCase() === "challenge";
-  if (!challenged && response.headers.get("content-type")?.includes("text/html")) {
-    // Read only a bounded prefix for older challenge responses without cf-mitigated.
-    const reader = response.clone().body?.getReader();
-    if (reader) {
-      let prefix = "";
-      let bytes = 0;
-      const decoder = new TextDecoder();
-      try {
-        while (bytes < 8192) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          const chunk = value.subarray(0, 8192 - bytes);
-          bytes += chunk.length;
-          prefix += decoder.decode(chunk, { stream: true });
-        }
-      } finally {
-        void reader.cancel().catch(() => {});
-      }
-      challenged =
-        /<title>\s*Just a moment\.\.\.<\/title>|\/cdn-cgi\/challenge-platform|challenges\.cloudflare\.com/i.test(
-          prefix,
-        );
-    }
-  }
-  if (!challenged) return;
-  blockedUntil = Date.now() + CHALLENGE_COOLDOWN_MS;
+async function assertNotRefused(response: Response): Promise<void> {
+  const blocked = await isCloudflareBlock(response);
+  if (!blocked && !(await isCloudflareChallenge(response))) return;
+  blockedUntil = Date.now() + (blocked ? BLOCK_COOLDOWN_MS : CHALLENGE_COOLDOWN_MS);
   token = null;
   void response.body?.cancel().catch(() => {});
   throw new CrunchyrollAccessBlockedError(blockedUntil, response.status);
@@ -124,7 +106,7 @@ async function accessToken(): Promise<string> {
     }),
     signal: AbortSignal.timeout(15_000),
   });
-  await assertNotChallenged(response);
+  await assertNotRefused(response);
   if (!response.ok) throw new Error(await formatHttpError("Crunchyroll token", response));
   const body = (await response.json()) as { access_token?: unknown; expires_in?: unknown };
   if (typeof body.access_token !== "string" || !body.access_token)
@@ -153,7 +135,7 @@ async function get<T>(path: string): Promise<T | null> {
         },
         signal: AbortSignal.timeout(15_000),
       });
-      await assertNotChallenged(response);
+      await assertNotRefused(response);
       if (response.status === 401 && attempt === 0) {
         token = null;
         await response.body?.cancel();
@@ -198,6 +180,22 @@ function locales(...values: unknown[]): string[] {
       if (typeof item === "string" && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$/.test(item))
         result.add(item);
   return [...result];
+}
+
+/** `images.thumbnail` is a list of size variants per still; the widest one wins. */
+function largestThumbnail(images: unknown): string | null {
+  if (!images || typeof images !== "object") return null;
+  const { thumbnail } = images as { thumbnail?: unknown };
+  if (!Array.isArray(thumbnail)) return null;
+  let best: { width: number; source: string } | null = null;
+  for (const variant of thumbnail.flat()) {
+    if (!variant || typeof variant !== "object") continue;
+    const { width, source } = variant as { width?: unknown; source?: unknown };
+    if (typeof width !== "number" || typeof source !== "string" || !/^https:\/\//.test(source))
+      continue;
+    if (!best || width > best.width) best = { width, source };
+  }
+  return best?.source ?? null;
 }
 
 function dataArray(body: unknown): unknown[] {
@@ -256,6 +254,8 @@ export function parseEpisode(value: unknown): CrunchyrollEpisode {
     title: optionalString(item.title),
     airDate: air && /^\d{4}-\d{2}-\d{2}T/.test(air) ? air.slice(0, 10) : null,
     durationMs: typeof duration === "number" && duration > 0 ? duration : null,
+    description: cleanSynopsis(optionalString(item.description)),
+    thumbnail: largestThumbnail(item.images),
     audioLocales: locales(
       item.audio_locale,
       versions.map((version) => version.audio_locale),

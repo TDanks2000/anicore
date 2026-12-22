@@ -42,13 +42,7 @@ function schedule(overrides: Partial<AnimeScheduleEntry> = {}): AnimeScheduleEnt
     ...overrides,
   };
 }
-const opts = {
-  animeId: 1,
-  anilistId: "1",
-  slug: "cowboy-bebop",
-  titleRomaji: "Cowboy Bebop",
-  titleEnglish: "Cowboy Bebop",
-};
+const opts = { animeId: 1, anilistId: "1" };
 let network: ReturnType<typeof spyOn> | undefined;
 
 async function seed(count = 26) {
@@ -204,6 +198,33 @@ describe("verified language providers", () => {
     expect(
       await db.select().from(animeMappings).where(eq(animeMappings.provider, "animeschedule")),
     ).toHaveLength(1);
+  });
+
+  test("entries without published cross-references keep their identity and evidence", async () => {
+    fakeSchedule(schedule());
+    await syncDubStatus(opts);
+    network!.mockRestore();
+    fakeSchedule(schedule({ websites: {} }));
+    expect(await syncDubStatus(opts)).toMatchObject({ status: "matched-dub" });
+    expect((await status())?.status).toBe("confirmed");
+  });
+
+  test("an empty ID lookup keeps a stored route, and a different listed route replaces it", async () => {
+    fakeSchedule(schedule());
+    await syncDubStatus(opts);
+    network!.mockRestore();
+    network = spyOn(globalThis, "fetch").mockImplementation((async (input: URL | RequestInfo) =>
+      new URL(String(input)).search
+        ? new Response(null, { status: 404 })
+        : Response.json(schedule({ websites: {} }))) as typeof fetch);
+    expect(await syncDubStatus(opts)).toMatchObject({ route: "cowboy-bebop" });
+
+    network!.mockRestore();
+    fakeSchedule(schedule({ route: "cowboy-bebop-tv", websites: {} }));
+    expect(await syncDubStatus(opts)).toMatchObject({ route: "cowboy-bebop-tv" });
+    expect(
+      await db.select().from(animeMappings).where(eq(animeMappings.provider, "animeschedule")),
+    ).toMatchObject([{ providerId: "cowboy-bebop-tv" }]);
   });
 
   test("manual overrides and unrelated evidence survive provider replacements", async () => {

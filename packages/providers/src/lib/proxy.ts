@@ -34,6 +34,7 @@ const DEAD_PROXY_FILE = `${CACHE_DIR}/dead_proxies.txt`;
 const DEFAULT_PROXY_BYPASS_HOSTS = new Set([
   "raw.githubusercontent.com",
   "kitsu.io",
+  "api.ani.zip",
   "api4.thetvdb.com",
   "api.themoviedb.org",
   "animeschedule.net",
@@ -350,6 +351,10 @@ async function fetchWithFreeProxyFallback(
   return null;
 }
 
+const STALLED_POOL_COOLDOWN_MS = 5 * 60_000;
+/** Hosts the free pool recently failed to reach in time; they are fetched directly meanwhile. */
+const poolStalledUntil = new Map<string, number>();
+
 export function installProxyFetch(): void {
   if (installed) return;
   installed = true;
@@ -390,6 +395,8 @@ export function installProxyFetch(): void {
       settings.mode === "free" ||
       (settings.mode === "environment" && envEnabled(process.env.ANICORE_USE_FREE_PROXY))
     ) {
+      const host = new URL(input instanceof Request ? input.url : input).hostname;
+      if ((poolStalledUntil.get(host) ?? 0) > Date.now()) return rawFetch(input, init);
       const response = await withProxyFallbackBudget(
         (signal) =>
           fetchWithFreeProxyFallback(
@@ -399,7 +406,10 @@ export function installProxyFetch(): void {
             settings.maxAttempts,
             settings.timeoutMs,
           ),
-        async () => null,
+        async () => {
+          poolStalledUntil.set(host, Date.now() + STALLED_POOL_COOLDOWN_MS);
+          return null;
+        },
         init.signal,
       );
       return response ?? rawFetch(input, init);

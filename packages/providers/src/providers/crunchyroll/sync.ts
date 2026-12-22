@@ -11,6 +11,7 @@ import {
 import { anime, animeExternalLinks, episodeMappings, episodes } from "@anicore/db/schema";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { log } from "../../lib/logger";
+import { mergeThumbnail } from "../episode-fields";
 import {
   type AlignmentTarget,
   alignCrunchyroll,
@@ -104,6 +105,7 @@ interface AnimeContext {
     title: string | null;
     titleEnglish: string | null;
     lengthMinutes: number | null;
+    thumbnail: string | null;
   }>;
 }
 
@@ -122,6 +124,7 @@ async function loadContext(animeId: number): Promise<AnimeContext> {
       titleEnglish: episodes.titleEnglish,
       titleRomaji: episodes.titleRomaji,
       lengthMinutes: episodes.lengthMinutes,
+      thumbnail: episodes.thumbnail,
     })
     .from(episodes)
     .where(and(eq(episodes.animeId, animeId), eq(episodes.kind, "normal")));
@@ -336,9 +339,9 @@ async function persistMapping(
     ({ kind: "season", id: catalogue.seasons[0]!.season.id } as CrunchyrollAlignment["entity"]);
   const confidence = authoritative ? 100 : 90;
   const source = authoritative ? ("api" as const) : ("fuzzy" as const);
-  const written = new Set<number>();
   await clearMappings(context.id);
-  await db.transaction(async (tx) => {
+  const written = await db.transaction(async (tx) => {
+    const written = new Set<number>();
     const [stored] = await tx
       .insert(providerEntities)
       .values({
@@ -403,10 +406,14 @@ async function persistMapping(
           title: sql`coalesce(${episodes.title}, ${title})`,
           titleEnglish: sql`coalesce(${episodes.titleEnglish}, ${title})`,
           lengthMinutes: sql`coalesce(${episodes.lengthMinutes}, ${minutes})`,
+          synopsis: sql`coalesce(${episodes.synopsis}, ${episode.description})`,
+          airDate: sql`coalesce(${episodes.airDate}, ${episode.airDate})`,
+          thumbnail: mergeThumbnail(row.thumbnail, episode.thumbnail),
           updatedAt: new Date(),
         })
         .where(eq(episodes.id, row.id));
     }
+    return written;
   });
   if (written.size < aligned.length)
     log.warn(

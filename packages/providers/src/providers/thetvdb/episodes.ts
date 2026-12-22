@@ -62,6 +62,7 @@ function toTitledEpisodes(episodes: TvdbEpisodeBase[], seriesId: number, slug: s
         title: episode.name.trim(),
         description: episode.overview ?? null,
         airDate: episode.aired ?? null,
+        thumbnail: episode.image?.startsWith("https://") ? episode.image : null,
         providerUrl: `https://thetvdb.com/series/${slug ?? seriesId}/episodes/${episode.id}`,
       })),
   );

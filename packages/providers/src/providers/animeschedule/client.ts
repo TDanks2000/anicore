@@ -197,7 +197,3 @@ export async function searchByAnilistId(id: string): Promise<AnimeScheduleEntry[
   if (!/^[1-9]\d*$/.test(id)) throw new Error("Invalid AniList id");
   return search(new URLSearchParams({ "anilist-ids": id }));
 }
-
-export async function searchByTitle(title: string): Promise<AnimeScheduleEntry[]> {
-  return search(new URLSearchParams({ q: title }));
-}

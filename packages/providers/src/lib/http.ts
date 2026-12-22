@@ -62,3 +62,45 @@ export async function formatHttpError(prefix: string, response: Response): Promi
   const detail = await readHttpErrorDetail(response);
   return detail ? `${prefix}: ${status}: ${detail}` : `${prefix}: ${status}`;
 }
+
+/**
+ * A site owner's Cloudflare rule refusing this network outright (error 1005-1010
+ * or 1020), as opposed to the API rejecting the request itself.
+ */
+export async function isCloudflareBlock(response: Response): Promise<boolean> {
+  if (response.status !== 403) return false;
+  const type = response.headers.get("content-type") ?? "";
+  if (!/json|text\/plain/.test(type)) return false;
+  const body = await response.clone().text();
+  return (
+    /"cloudflare_error"\s*:\s*true/.test(body) ||
+    /^\s*error code: 10(?:0[5-9]|10|20)\s*$/.test(body)
+  );
+}
+
+/** Whether a response is a Cloudflare access challenge rather than the API's own reply. */
+export async function isCloudflareChallenge(response: Response): Promise<boolean> {
+  if (response.headers.get("cf-mitigated")?.toLowerCase() === "challenge") return true;
+  if (!response.headers.get("content-type")?.includes("text/html")) return false;
+
+  // Read only a bounded prefix for older challenge responses without cf-mitigated.
+  const reader = response.clone().body?.getReader();
+  if (!reader) return false;
+  let prefix = "";
+  let bytes = 0;
+  const decoder = new TextDecoder();
+  try {
+    while (bytes < 8192) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunk = value.subarray(0, 8192 - bytes);
+      bytes += chunk.length;
+      prefix += decoder.decode(chunk, { stream: true });
+    }
+  } finally {
+    void reader.cancel().catch(() => {});
+  }
+  return /<title>\s*Just a moment\.\.\.<\/title>|\/cdn-cgi\/challenge-platform|challenges\.cloudflare\.com/i.test(
+    prefix,
+  );
+}

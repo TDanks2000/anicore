@@ -2,6 +2,19 @@
 
 All notable changes to this project, newest first.
 
+- ⚡ Sync faster: one AniList request for each group of anime instead of three per anime, several anime matched at once, and all language sources queried together. Imports and language refreshes through the API are faster for the same reason.
+- 🐛 Pace AniList requests by the limit it reports and wait exactly as long as it asks when refused, instead of assuming 90 requests a minute and pausing for a fixed minute.
+- 🐛 Run a database transaction again when SQLite refuses its commit as busy, instead of failing that anime until the next run.
+- 🐛 Treat a Cloudflare network block from Crunchyroll or Kitsu as that source being unavailable. Crunchyroll blocking the server's network failed every anime and asked again for each one; it now warns, keeps stored data and waits six hours.
+- 🐛 Skip the free proxy pool for five minutes for a site it could not reach in time, instead of losing 5 seconds on every request.
+- 🐛 Spend 5 seconds instead of 15 on each check of whether Jikan is back during an outage.
+- ✨ Save episode stills, synopses, titles, air dates and lengths from AniZip, which needs no API key, plus the stills and synopses Crunchyroll and AniList already returned. TVDB links are verified against air dates before use.
+- ✨ Map anime to AniDB, LiveChart, AniSearch, Anime-Planet, TheTVDB, TMDB and IMDb, and episodes to TheTVDB and AniDB. TheTVDB season mappings, including split-cour parts, now fill automatically.
+- 🐛 Stop deleting AnimeSchedule mappings and their dub/sub evidence. AnimeSchedule no longer publishes AniList links on its entries, which was read as a wrong match; removed mappings return on the next sync.
+- 🐛 Store Kitsu synopses, which Kitsu leaves empty unless a language is requested.
+- 🐛 Resolve changed or contested Kitsu and MyAnimeList IDs automatically instead of failing the anime until someone repairs it. Manual mappings are kept.
+- 🐛 Run the remaining providers for an anime when Kitsu fails, and let scheduled syncs start even if the resume checkpoint is damaged.
+- 🐛 Keep restarting under PM2 after repeated crashes instead of giving up after ten.
 - ✨ Map dubs and subtitles onto individual episodes from Crunchyroll's per-episode audio versions and subtitle locales. Each anime is aligned to its slice of the Crunchyroll series (split cours, sequels numbered on from earlier seasons, long runners spanning many seasons) and recorded as a segment mapping plus per-episode mappings. Alignments must be anchored on the premiere date or an exact season fit and abstain on any ambiguity. Cowboy Bebop now has English audio, Japanese audio and English subtitles on all 26 episodes.
 - ✨ `dub-status` and `subtitle-status` return `coverage`, one resolved status per canonical episode across every provider plus available/missing/unknown totals.
 - ✨ Anime detail responses include `segmentMappings`, provider seasons shared between anime with the episode range each one occupies; the dashboard shows them under provider mappings.

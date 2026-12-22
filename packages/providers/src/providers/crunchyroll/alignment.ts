@@ -144,10 +144,31 @@ export function episodeTitlesAgree(a: string, b: string): boolean {
   return (2 * shared) / (leftTokens.size + rightTokens.size) >= 0.5;
 }
 
-function titleAgreement(
-  pairs: CrunchyrollAlignment["episodes"],
+/** Every real title known for each episode, by number. */
+export function knownEpisodeTitles(
+  rows: Array<{
+    number: number;
+    title: string | null;
+    titleEnglish: string | null;
+    titleRomaji: string | null;
+  }>,
+): Map<number, string[]> {
+  return new Map(
+    rows.map((row) => [
+      row.number,
+      [row.title, row.titleEnglish, row.titleRomaji].filter(
+        (title): title is string => !isPlaceholderTitle(title),
+      ),
+    ]),
+  );
+}
+
+export type TitledPair = { localNumber: number; episode: { title: string | null } };
+
+export function titleAgreement(
+  pairs: TitledPair[],
   titles: Map<number, string[]>,
-  shift: number,
+  shift = 0,
 ): { compared: number; agreed: number } {
   let compared = 0;
   let agreed = 0;
@@ -166,10 +187,10 @@ function titleAgreement(
  * which is the signature of an off-by-N alignment.
  */
 export function titlesContradictAlignment(
-  pairs: CrunchyrollAlignment["episodes"],
+  pairs: TitledPair[],
   titles: Map<number, string[]>,
 ): boolean {
-  const aligned = titleAgreement(pairs, titles, 0);
+  const aligned = titleAgreement(pairs, titles);
   if (aligned.compared < 5) return false;
   const ratio = aligned.agreed / aligned.compared;
   if (ratio < 0.15) return true;

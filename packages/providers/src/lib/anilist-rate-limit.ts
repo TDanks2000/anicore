@@ -1,8 +1,18 @@
 import { log } from "./logger";
 import { waitForProvider } from "./provider-wait";
 
-// AniList public API: 90 req/min → 2 parallel reqs/ID → min 1333ms. 1500ms is safe.
+/** Minimum time per batch of IDs; `anilistRequest` paces the requests themselves. */
 export const ANILIST_RATE_MS = 1500;
+
+/** AniList refused a request and said how long to stay away. */
+export class AnilistRateLimitError extends Error {
+  constructor(
+    message: string,
+    public readonly retryAfterMs: number,
+  ) {
+    super(message);
+  }
+}
 
 export function isRateLimitError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
@@ -40,7 +50,12 @@ export async function withAnilistRetry<T>(
       const isTransient = isTransientAnilistError(err);
       if ((!isRateLimit && !isTransient) || attempt === 3) throw err;
 
-      const wait = isRateLimit ? 60_000 * (attempt + 1) : 1_000 * 2 ** attempt;
+      const wait =
+        err instanceof AnilistRateLimitError
+          ? err.retryAfterMs
+          : isRateLimit
+            ? 60_000 * (attempt + 1)
+            : 1_000 * 2 ** attempt;
       if (isRateLimit) onRateLimit?.(err, attempt + 1);
       log.warn(
         isRateLimit

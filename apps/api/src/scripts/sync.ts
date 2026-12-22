@@ -2,7 +2,10 @@ import { mkdirSync } from "node:fs";
 import { closeDb, db, type SyncLease, tryAcquireSyncLease } from "@anicore/db";
 import { anime, animeMappings, syncStageState } from "@anicore/db/schema";
 import { upsertAnimeFromProvider } from "@anicore/providers";
+import type { AnilistCastCharacter } from "@anicore/providers/anilist/languages";
 import { fetchAnilistAnime } from "@anicore/providers/anilist/sync";
+import { syncAniZip } from "@anicore/providers/anizip/sync";
+import { fillEpisodeStills } from "@anicore/providers/episode-stills";
 import {
   enrichEpisodeTitlesForAnime,
   previewEpisodeTitleEnrichment,
@@ -78,6 +81,8 @@ const REVERSE = flag("--reverse");
 const CUSTOM_SELECTION = NEW_IDS_ONLY || REVERSE;
 const forceForId = new Map<number, boolean>();
 const requestedSourceIds = new Set<number>();
+/** Main cast delivered by this run's own AniList request, until its languages are stored. */
+const fetchedCasts = new Map<number, AnilistCastCharacter[] | null>();
 
 function readIntegerFlag(prefix: string, minimum: number): number | undefined {
   try {
@@ -180,6 +185,7 @@ function getDryRunEpisodeRows(
       titleRomaji: episode.titleRomaji ?? null,
       synopsis: episode.description ?? null,
       airDate: episode.airDate ?? null,
+      thumbnail: episode.thumbnail ?? null,
       seasonNumber: null,
     }));
 
@@ -479,11 +485,7 @@ async function runDryRun(): Promise<void> {
       try {
         return {
           status: "ok" as const,
-          data: await withAnilistRetry(
-            () => fetchAnilistAnime(id),
-            () => reportIssue("rate-limit"),
-            controlSleep,
-          ),
+          data: (await withAnilistRetry(() => fetchAnilistAnime(id), undefined, controlSleep)).data,
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -610,14 +612,22 @@ async function runDryRun(): Promise<void> {
 
 // ── Main sync ─────────────────────────────────────────────────────────────────
 
-async function processFetchedAnime(
+interface PreparedAnime {
+  animeId: number;
+  created: boolean;
+  /** One provider's failure must not cost the anime every later stage. */
+  pluginError: unknown;
+}
+
+/** Stores the anime, its episodes and identities; independent of every other anime. */
+async function prepareAnime(
   id: number,
   index: number,
   anilistData: ProviderAnimeData,
   engine: SyncEngine,
   bar: ProgressBar,
   monitor?: SyncMonitor | null,
-): Promise<PerIdResult> {
+): Promise<PreparedAnime> {
   monitor?.stage("database-upsert", index, id);
   const force = forceForId.get(id) ?? true;
   const ttl = animeRefreshTtl(anilistData);
@@ -629,8 +639,25 @@ async function processFetchedAnime(
     force,
   );
 
+  bar.setStage("anizip");
+  monitor?.stage("anizip", index, id);
+  await runSyncStage(id, "anizip", ttl, () => syncAniZip(result.animeId, String(id)), force).catch(
+    (err) => {
+      if (controls?.stopped) throw err;
+      const message = `AniZip: ${err instanceof Error ? err.message : String(err)}`;
+      log.warn(`ID ${id}: ${message}`);
+      monitor?.event("warn", message, { anilistId: id, stage: "anizip" });
+    },
+  );
+
   monitor?.stage("provider-plugins", index, id);
-  await engine.syncPlugins(id, anilistData, bar);
+  let pluginError: unknown = null;
+  try {
+    await engine.syncPlugins(id, anilistData, bar);
+  } catch (error) {
+    if (controls?.stopped) throw error;
+    pluginError = error;
+  }
 
   bar.setStage("episode-titles");
   monitor?.stage("episode-titles", index, id);
@@ -646,16 +673,35 @@ async function processFetchedAnime(
     ),
   );
 
+  return { ...result, pluginError };
+}
+
+/**
+ * Languages and stills, one anime at a time in ID order: Crunchyroll episodes
+ * belong to whichever anime aligns with them first, so the order must not vary.
+ */
+async function finishAnime(
+  id: number,
+  index: number,
+  anilistData: ProviderAnimeData,
+  { animeId, created, pluginError }: PreparedAnime,
+  bar: ProgressBar,
+  monitor?: SyncMonitor | null,
+): Promise<PerIdResult> {
+  const force = forceForId.get(id) ?? true;
   bar.setStage("audio");
-  const languageSync = await syncLanguageStatusForAnime(result.animeId, (name, operation) => {
-    monitor?.stage(`language:${name}`, index, id);
-    return runSyncStage(
-      id,
-      `language:${name}`,
-      animeRefreshTtl(anilistData, true),
-      operation,
-      force,
-    );
+  const languageSync = await syncLanguageStatusForAnime(animeId, {
+    cast: fetchedCasts.get(id),
+    runStage: (name, operation) => {
+      monitor?.stage(`language:${name}`, index, id);
+      return runSyncStage(
+        id,
+        `language:${name}`,
+        animeRefreshTtl(anilistData, true),
+        operation,
+        force,
+      );
+    },
   });
   for (const error of languageSync.errors) {
     log.warn(`Language status sync failed for ID ${id}: ${error}`);
@@ -665,10 +711,13 @@ async function processFetchedAnime(
     log.warn(`Optional language provider for ID ${id}: ${warning}`);
     monitor?.event("warn", warning, { anilistId: id, stage: "language-sync" });
   }
+  await fillEpisodeStills(animeId, anilistData);
+
+  if (pluginError) throw pluginError;
   if (languageSync.errors.length)
     throw new Error(`Language sync failed: ${languageSync.errors.join("; ")}`);
 
-  return { outcome: result.created && force ? "created" : "updated" };
+  return { outcome: created && force ? "created" : "updated" };
 }
 
 async function main(): Promise<void> {
@@ -701,9 +750,11 @@ async function main(): Promise<void> {
   const ids = await loadSelectedIds();
   log.info(`Loaded ${ids.length.toLocaleString()} AniList IDs`);
 
-  let progress = CUSTOM_SELECTION
-    ? { version: 1, lastIndex: 0, stats: { created: 0, updated: 0, failed: 0 } }
-    : await loadProgress();
+  // An explicit start ignores the checkpoint, so a damaged one cannot block it.
+  let progress =
+    CUSTOM_SELECTION || FROM_ID !== undefined || FROM_INDEX !== undefined
+      ? { version: 1, lastIndex: 0, stats: { created: 0, updated: 0, failed: 0 } }
+      : await loadProgress();
   let startIndex = Math.min(progress.lastIndex, ids.length);
 
   if (FROM_ID !== undefined) {
@@ -759,7 +810,7 @@ async function main(): Promise<void> {
 
   if (initialRuntimeConfig.parallel > 1) {
     log.info(
-      `Parallel fetch enabled: ×${initialRuntimeConfig.parallel}; DB writes and downstream sync remain sequential`,
+      `Parallel fetch and matching enabled: ×${initialRuntimeConfig.parallel}; languages remain in ID order`,
     );
   }
   log.divider();
@@ -801,6 +852,7 @@ async function main(): Promise<void> {
     onAfterEach: async ({ stats: s, index }: { stats: SyncStats; index: number }) => {
       forceForId.delete(ids[index]!);
       requestedSourceIds.delete(ids[index]!);
+      fetchedCasts.delete(ids[index]!);
       checkpointState = advanceSyncCheckpoint(progress, s, index, checkpointState);
       monitor?.update({ stats: formatMonitorStats(s), currentIndex: index });
       const checkpointEvery =
@@ -854,8 +906,9 @@ async function main(): Promise<void> {
         monitor?.event("info", message, { stage: "runtime-config" });
       },
     },
-    async (id, index, reportIssue) => {
+    async (id, index, _reportIssue, bar) => {
       monitor?.stage("anilist-fetch", index, id);
+      let data: ProviderAnimeData | null;
       try {
         const missing = (await lookupAnimeMapping("anilist", String(id))) === null;
         // An on-demand import may have added this ID after selection.
@@ -875,26 +928,29 @@ async function main(): Promise<void> {
           const required = [
             "anilist-fetch",
             "anime-upsert",
+            "anizip",
             "episode-titles",
             ...engine.activePluginsFor(id).map((plugin) => `provider:${plugin.name}`),
             ...Object.keys(LANGUAGE_SYNC_PROVIDERS).map((name) => `language:${name}`),
           ];
           if (allSyncStagesFresh(states, required)) return "fresh" as const;
         }
-        return await runSyncStage(
+        data = await runSyncStage(
           id,
           "anilist-fetch",
           (data: ProviderAnimeData | null) => (data ? animeRefreshTtl(data) : 30 * 24 * 3600_000),
           () => {
             requestedSourceIds.add(id);
-            return withAnilistRetry(
-              () => fetchAnilistAnime(id),
-              () => reportIssue("rate-limit"),
-              controlSleep,
-            ).catch((error) => {
-              if (isNotFoundError(error)) return null;
-              throw error;
-            });
+            return withAnilistRetry(() => fetchAnilistAnime(id), undefined, controlSleep).then(
+              (fetched) => {
+                fetchedCasts.set(id, fetched.cast);
+                return fetched.data;
+              },
+              (error) => {
+                if (isNotFoundError(error)) return null;
+                throw error;
+              },
+            );
           },
           force,
         );
@@ -906,20 +962,27 @@ async function main(): Promise<void> {
         monitor?.recordError(message, index, id);
         throw err;
       }
+      if (data === null) return null;
+      // Settled here so a storage failure is not mistaken for an AniList one.
+      const [prepared] = await Promise.allSettled([
+        prepareAnime(id, index, data, engine, bar, monitor),
+      ]);
+      return { data, prepared };
     },
-    async (id, index, bar, anilistData): Promise<PerIdResult> => {
-      if (anilistData === "fresh") {
+    async (id, index, bar, fetched): Promise<PerIdResult> => {
+      if (fetched === "fresh") {
         monitor?.stage("fresh-skipped", index, id);
         return { outcome: "skipped" };
       }
-      if (anilistData === null) {
+      if (fetched === null) {
         const message = `ID ${id}: no longer on AniList — skipped`;
         log.info(message);
         monitor?.event("info", message, { stage: "anilist-fetch" });
         return { outcome: "skipped" };
       }
       try {
-        return await processFetchedAnime(id, index, anilistData, engine, bar, monitor);
+        if (fetched.prepared.status === "rejected") throw fetched.prepared.reason;
+        return await finishAnime(id, index, fetched.data, fetched.prepared.value, bar, monitor);
       } catch (error) {
         if (!(error instanceof SyncStoppedError)) {
           monitor?.recordError(error instanceof Error ? error.message : String(error), index, id);
