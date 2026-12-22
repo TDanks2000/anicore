@@ -63,4 +63,10 @@ describe("monitor state", () => {
     expect(displayRunState(status("stopped"), false)).toBe("stopped");
     expect(displayRunState(null, false)).toBeNull();
   });
+
+  test("does not show the previous run's completion while a new child is starting", () => {
+    expect(displayRunState(status("completed"), true)).toBe("running");
+    expect(displayRunState(status("failed"), true)).toBe("running");
+    expect(displayRunState(status("stopped"), true)).toBe("running");
+  });
 });

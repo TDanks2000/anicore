@@ -42,6 +42,9 @@ export function displayRunState(
   active: boolean,
 ): SyncMonitorStatus["state"] | null {
   if (!status) return null;
+  // A newly spawned process is active before it replaces the previous run's
+  // terminal status file. Do not display that old completion as the new state.
+  if (active && !LIVE_RUN_STATES.has(status.state)) return "running";
   if (!active && LIVE_RUN_STATES.has(status.state)) return "stopped";
   return status.state;
 }
