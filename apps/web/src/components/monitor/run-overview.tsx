@@ -81,7 +81,11 @@ export function RunOverview({
                 {formatRate(progress.ratePerMinute)}
               </span>
             </p>
-            <svg viewBox={`0 0 ${CHART.width} ${CHART.height}`} className="h-11 w-full text-primary" aria-hidden="true">
+            <svg
+              viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+              className="h-11 w-full text-primary"
+              aria-hidden="true"
+            >
               <polyline
                 points={ratePoints(rateHistory, CHART.width, CHART.height)}
                 fill="none"
