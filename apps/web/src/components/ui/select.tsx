@@ -44,7 +44,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           ref={ref}
           disabled={disabled}
           className={cn(
-            "group flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-sm font-medium shadow-xs outline-none transition-[color,box-shadow,border-color] hover:border-ring/50 hover:bg-accent/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35 data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate",
+            "group flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-sm font-medium outline-none transition-[color,box-shadow,border-color] hover:border-ring/50 hover:bg-accent/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35 data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate",
             className,
           )}
           {...props}

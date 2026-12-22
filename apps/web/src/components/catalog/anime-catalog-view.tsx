@@ -1,12 +1,12 @@
-import { RefreshCw, Table2 } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { lazy, useEffect, useRef, useState } from "react";
 
 import { AsyncContent } from "@/components/async-content";
 import { AnimePagination } from "@/components/catalog/anime-pagination";
 import { AnimeTable } from "@/components/catalog/anime-table";
 import { AnimeToolbar } from "@/components/catalog/anime-toolbar";
+import { PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { useAnimeCatalog } from "@/hooks/use-anime-catalog";
 import { useCatalogueRevision } from "@/hooks/use-catalogue-revision";
@@ -19,7 +19,15 @@ const AnimeDetailDialog = lazy(() =>
   })),
 );
 
-export function AnimeCatalogView({ apiUrl }: { apiUrl: string }) {
+export function AnimeCatalogView({
+  apiUrl,
+  focusSearch,
+  onSearchFocused,
+}: {
+  apiUrl: string;
+  focusSearch: boolean;
+  onSearchFocused: () => void;
+}) {
   const catalog = useAnimeCatalog(apiUrl);
   const revision = useCatalogueRevision(apiUrl);
   const previousRevision = useRef<string | null>(null);
@@ -35,6 +43,12 @@ export function AnimeCatalogView({ apiUrl }: { apiUrl: string }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<AnimeListItem | null>(null);
   const [detailsRequested, setDetailsRequested] = useState(false);
+
+  useEffect(() => {
+    if (!focusSearch) return;
+    searchRef.current?.focus();
+    onSearchFocused();
+  }, [focusSearch, onSearchFocused]);
 
   // "/" jumps to search, like most data tools.
   useEffect(() => {
@@ -78,85 +92,70 @@ export function AnimeCatalogView({ apiUrl }: { apiUrl: string }) {
       : `${catalog.total.toLocaleString()} anime`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Anime Catalog</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Browse every anime in the AniCore database. Search, filter and sort without leaving the
-            dashboard.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground [&_svg]:size-3.5">
-            <Table2 aria-hidden="true" />
-            {countLabel}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={catalog.refresh}
-            disabled={catalog.refreshing || catalog.loading}
-          >
-            <RefreshCw className={catalog.refreshing ? "animate-spin" : undefined} />
-            <span className="hidden sm:inline">Refresh</span>
-          </Button>
-        </div>
+    <>
+      <PageHeader title="Catalog" detail={countLabel}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={catalog.refresh}
+          disabled={catalog.refreshing || catalog.loading}
+        >
+          <RefreshCw className={catalog.refreshing ? "animate-spin" : undefined} />
+          Refresh
+        </Button>
+      </PageHeader>
+
+      <div className="border-b border-border px-5 py-3">
+        <AnimeToolbar
+          query={catalog.query}
+          searchRef={searchRef}
+          onSearch={catalog.setSearch}
+          onFilter={catalog.setFilters}
+          onClear={catalog.clearFilters}
+        />
       </div>
 
-      <Card>
-        <CardContent className="flex flex-col gap-4 p-5">
-          <AnimeToolbar
-            query={catalog.query}
-            searchRef={searchRef}
-            onSearch={catalog.setSearch}
-            onFilter={catalog.setFilters}
-            onClear={catalog.clearFilters}
-          />
+      {catalog.ready && catalog.error ? (
+        <p role="status" className="px-5 py-2 text-sm text-destructive">
+          Couldn't refresh the catalog. Showing the last loaded page. Use Refresh to try again.
+        </p>
+      ) : null}
 
-          {catalog.ready && catalog.error ? (
-            <p role="status" className="text-sm text-destructive">
-              Couldn't refresh the catalog. Showing the last loaded page. Use Refresh to try again.
-            </p>
-          ) : null}
-
-          <div className="relative">
-            {catalog.refreshing ? (
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden rounded-full bg-primary/15"
-              >
-                <div className="indeterminate-bar h-full w-1/3 rounded-full bg-primary" />
-              </div>
-            ) : null}
-            <div className="overflow-hidden rounded-lg border border-border">
-              <AnimeTable
-                query={catalog.query}
-                rows={catalog.rows}
-                loading={catalog.loading}
-                hasFilters={hasFilters}
-                error={catalog.error}
-                onSort={catalog.sortBy}
-                onClearFilters={catalog.clearFilters}
-                onRetry={catalog.refresh}
-                onSelect={(item) => {
-                  setDetailsRequested(true);
-                  setSelected(item);
-                }}
-              />
-            </div>
+      <div className="relative">
+        {catalog.refreshing ? (
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-primary/15"
+          >
+            <div className="indeterminate-bar h-full w-1/3 bg-primary" />
           </div>
+        ) : null}
+        <AnimeTable
+          query={catalog.query}
+          rows={catalog.rows}
+          loading={catalog.loading}
+          hasFilters={hasFilters}
+          error={catalog.error}
+          onSort={catalog.sortBy}
+          onClearFilters={catalog.clearFilters}
+          onRetry={catalog.refresh}
+          onSelect={(item) => {
+            setDetailsRequested(true);
+            setSelected(item);
+          }}
+        />
+      </div>
 
-          <AnimePagination
-            query={catalog.query}
-            total={catalog.total}
-            itemCount={catalog.rows.length}
-            loading={catalog.loading}
-            onPage={catalog.setPage}
-            onPageSize={catalog.setPageSize}
-          />
-        </CardContent>
-      </Card>
+      <div className="border-t border-border px-5 py-3">
+        <AnimePagination
+          query={catalog.query}
+          total={catalog.total}
+          itemCount={catalog.rows.length}
+          loading={catalog.loading}
+          onPage={catalog.setPage}
+          onPageSize={catalog.setPageSize}
+        />
+      </div>
 
       {detailsRequested ? (
         <AsyncContent key={apiUrl} label={selected ? "Loading anime details…" : ""}>
@@ -168,6 +167,6 @@ export function AnimeCatalogView({ apiUrl }: { apiUrl: string }) {
           />
         </AsyncContent>
       ) : null}
-    </div>
+    </>
   );
 }

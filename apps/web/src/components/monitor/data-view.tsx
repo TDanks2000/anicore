@@ -1,22 +1,27 @@
-import { ConnectionBar } from "@/components/monitor/connection-bar";
+import { ConnectPrompt } from "@/components/monitor/connect-prompt";
 import { ResourcesCard } from "@/components/monitor/resources-card";
+import { PageHeader } from "@/components/page";
 import type { SyncMonitorState } from "@/hooks/use-sync-monitor";
 
-export function DataCacheView({ monitor }: { monitor: SyncMonitorState }) {
+export function DataCacheView({
+  monitor,
+  onConnect,
+}: {
+  monitor: SyncMonitorState;
+  onConnect: () => void;
+}) {
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Data &amp; Cache</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage cached data, AniList IDs, and proxy settings.
-        </p>
-      </div>
-      <ConnectionBar monitor={monitor} />
-      <ResourcesCard
-        key={`${monitor.apiUrl}:${monitor.accessCode}`}
-        client={monitor.client}
-        active={monitor.statusPayload?.active ?? false}
-      />
+      <PageHeader title="Cache & proxies" detail="Cached data, AniList IDs and request routing" />
+      {monitor.client ? (
+        <ResourcesCard
+          key={`${monitor.apiUrl}:${monitor.accessCode}`}
+          client={monitor.client}
+          active={monitor.statusPayload?.active ?? false}
+        />
+      ) : (
+        <ConnectPrompt monitor={monitor} onConnect={onConnect} />
+      )}
     </>
   );
 }

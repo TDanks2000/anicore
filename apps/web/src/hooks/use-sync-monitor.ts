@@ -9,6 +9,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readMonitorCode, writeMonitorCode } from "@/lib/monitor-code-storage";
 import { nextPollDelay } from "@/lib/polling";
+import { appendRateSample, type RateSample } from "@/lib/rate-history";
 import { readStored, writeStored } from "@/lib/storage";
 
 const DEFAULT_API_URL = import.meta.env.VITE_ANICORE_API_URL?.trim() || "http://localhost:3000";
@@ -44,6 +45,7 @@ export function useSyncMonitor() {
   const [statusPayload, setStatusPayload] = useState<SyncMonitorStatusResponse | null>(null);
   const [configPayload, setConfigPayloadState] = useState<SyncMonitorConfigResponse | null>(null);
   const [events, setEvents] = useState<SyncMonitorEvent[]>([]);
+  const [rateHistory, setRateHistory] = useState<RateSample[]>([]);
   const [connectionState, setConnectionState] = useState<ConnectionState>("idle");
   const [stale, setStale] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +97,7 @@ export function useSyncMonitor() {
     setStatusPayload(null);
     setConfigPayloadState(null);
     setEvents([]);
+    setRateHistory([]);
     setStale(false);
     setError(null);
     setConnectionState(client ? "loading" : "idle");
@@ -102,6 +105,11 @@ export function useSyncMonitor() {
 
   const applySnapshot = useCallback((snapshot: SyncMonitorSnapshotResponse) => {
     activeRef.current = snapshot.active;
+    const rate = snapshot.status?.progress?.ratePerMinute;
+    // Sampled before the revision check so a steady speed still extends the line.
+    if (snapshot.active && rate !== undefined) {
+      setRateHistory((samples) => appendRateSample(samples, { at: Date.now(), rate }));
+    }
     // Idle ticks repeat the same revision; skip the state writes (and renders).
     if (snapshot.revision === revisionRef.current) return;
     revisionRef.current = snapshot.revision;
@@ -279,6 +287,8 @@ export function useSyncMonitor() {
     configPayload,
     setConfigPayload,
     events,
+    rateHistory,
+    codeLoaded,
     connectionState,
     stale,
     error,

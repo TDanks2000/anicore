@@ -334,7 +334,7 @@ Review each finding's sampled identities and provider evidence before choosing a
 
 ### Remote sync monitor
 
-When the API starts, it also starts AniCore's automatic sync scheduler. By default, the scheduler runs once every 24 hours, starts immediately when no recent run exists, refreshes the AniList ID list, and visits IDs from index `0` to refresh due provider stages. Selective runs perform a full reconciliation at least every 30 days after the last complete reconciliation. It never starts another process while a manual or automatic sync is active. Change the enabled state or interval from the dashboard's Runtime Config card; the settings persist in `data/sync-monitor/runtime-config.json`.
+When the API starts, it also starts AniCore's automatic sync scheduler. By default, the scheduler runs once every 24 hours, starts immediately when no recent run exists, refreshes the AniList ID list, and visits IDs from index `0` to refresh due provider stages. Selective runs perform a full reconciliation at least every 30 days after the last complete reconciliation. It never starts another process while a manual or automatic sync is active. Change the enabled state or interval from the dashboard's Run settings panel; the settings persist in `data/sync-monitor/runtime-config.json`.
 
 The scheduler lives inside the API process, so keep `bun run dev` or `bun run start` running for unattended syncs. On shutdown, the API stops future scheduling, asks any sync child it started to stop gracefully, and terminates it if it does not respond within five seconds.
 
@@ -401,7 +401,7 @@ $env:VITE_ANICORE_API_URL="http://<api-ip>:3000"; bun run dev:web
 
 ## Proxy support
 
-The dashboard's **Cache & proxies** card shows managed cache files, file sizes, update times and bounded content previews, plus working, untested and dead proxy counts. Clear individual Jikan or unmatched-provider caches while sync is idle; checkpoints, ID lists and proxy pools remain read-only.
+The dashboard's **Cache & proxies** screen shows managed cache files, file sizes, update times and bounded content previews, plus working, untested and dead proxy counts. Clear individual Jikan or unmatched-provider caches while sync is idle; checkpoints, ID lists and proxy pools remain read-only.
 
 Choose **Disabled (direct)**, **Custom proxy**, **Enable free proxy pool**, or **Use environment**, then save. Proxy mode, bypass hosts, free-pool attempt limit and timeout persist in `apps/api/data/sync-monitor/proxy-config.json` and apply to new API and sync requests without a restart. Existing requests keep their routing. Custom URLs accept HTTP(S), including credentials; responses redact credentials, and leaving the URL field blank preserves the saved URL. Environment mode restores the environment-variable behavior described below.
 

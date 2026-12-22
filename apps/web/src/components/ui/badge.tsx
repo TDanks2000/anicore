@@ -4,7 +4,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5 transition-colors [&_svg]:size-3.5",
+  "inline-flex items-center gap-1.5 rounded-xs border px-1.5 text-xs font-medium leading-5 transition-colors [&_svg]:size-3.5",
   {
     variants: {
       variant: {
@@ -14,7 +14,7 @@ const badgeVariants = cva(
         destructive: "border-transparent bg-destructive/12 text-destructive",
         success: "border-transparent bg-success/14 text-success",
         warning: "border-transparent bg-warning/16 text-warning",
-        outline: "border-border bg-card text-muted-foreground",
+        outline: "border-border text-muted-foreground",
       },
     },
     defaultVariants: {

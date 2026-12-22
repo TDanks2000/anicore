@@ -308,7 +308,7 @@ export function AnimeDetailDialog({
                                 href={link.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                               >
                                 {link.site}
                                 {link.type ? (
@@ -748,9 +748,7 @@ function Section({
 function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="break-words text-sm font-medium">{value}</dd>
     </div>
   );
@@ -830,7 +828,7 @@ function ScoreChip({ score }: { score: number | null }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums",
+        "inline-flex items-center rounded-xs px-1.5 py-0.5 text-xs font-semibold tabular-nums",
         {
           success: "bg-success/14 text-success",
           primary: "bg-primary/12 text-primary",

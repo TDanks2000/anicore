@@ -10,20 +10,9 @@ const TONE: Record<Tone, string> = {
   destructive: "bg-destructive",
 };
 
-export function StatusDot({
-  tone = "neutral",
-  pulse = false,
-  className,
-}: {
-  tone?: Tone;
-  pulse?: boolean;
-  className?: string;
-}) {
+export function StatusDot({ tone = "neutral", className }: { tone?: Tone; className?: string }) {
   return (
     <span className={cn("relative inline-flex size-2", className)} aria-hidden="true">
-      {pulse ? (
-        <span className={cn("absolute inset-0 rounded-full opacity-60", TONE[tone], "live-dot")} />
-      ) : null}
       <span className={cn("relative inline-flex size-2 rounded-full", TONE[tone])} />
     </span>
   );

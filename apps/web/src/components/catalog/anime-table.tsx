@@ -52,7 +52,10 @@ export function AnimeTable({
   onSelect,
 }: AnimeTableProps) {
   return (
-    <Table containerClassName="max-h-[min(72vh,780px)]" aria-busy={loading}>
+    <Table
+      containerClassName="max-h-[calc(100dvh-12rem)] min-h-80 [&_td:first-child]:pl-5 [&_td:last-child]:pr-5 [&_th:first-child]:pl-5 [&_th:last-child]:pr-5"
+      aria-busy={loading}
+    >
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <SortableHead
@@ -192,7 +195,7 @@ function AnimeRow({
           aria-label={`View details for ${item.titleRomaji}`}
           className="group/title flex w-full min-w-0 items-center gap-3 rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <AnimeCover item={item} className="h-14 w-10 rounded-md" />
+          <AnimeCover item={item} className="h-12 w-9 rounded-xs" />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium transition-colors group-hover/title:text-primary">
               {item.titleRomaji}
