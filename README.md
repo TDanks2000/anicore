@@ -224,29 +224,29 @@ Closed value sets such as providers and mapping sources live in `packages/db/src
 
 ## Sync
 
-The main sync fetches AniList entries in parallel by default while keeping database writes and downstream provider sync sequential:
+The main sync fetches, stores and matches several AniList entries at a time, then refreshes their languages one entry at a time in ID order:
 
 ```sh
 bun run sync
 ```
 
-The default fetch concurrency is `4`. Override it with `--parallel=N`:
+The default concurrency is `4`. Override it with `--parallel=N`:
 
 ```sh
 bun run sync --parallel=8
 ```
 
-Use `--parallel=1` to force the old sequential fetch behavior:
+Use `--parallel=1` to handle one entry at a time:
 
 ```sh
 bun run sync --parallel=1
 ```
 
-Parallel mode batches external fetches, waits out the equivalent AniList request budget after each batch, and temporarily falls back to sequential fetches when rate-limit or fetch errors become frequent.
+Each entry costs one AniList request (more only when its main cast exceeds 50 characters). Requests are paced by the per-minute limit AniList reports, and a refused request waits as long as AniList asks. AniList currently allows 30 a minute, so entries cannot be fetched faster than about one every 2.1 seconds. The sync temporarily falls back to one entry at a time when rate-limit or fetch errors become frequent.
 
 ### Dub and subtitle evidence
 
-Language refreshes use five sources independently: Crunchyroll's per-episode audio and subtitle tracks, AnimeSchedule's English audio/subtitle tracks, AniList voice cast, MAL voice cast through Jikan, and explicit Kitsu streaming-link language metadata. Importing an anime refreshes its language evidence immediately, and normal scheduled syncs refresh it again. Jikan's upstream outages are reported as warnings while the other providers continue; repeated failures open a short cooldown. Cached MAL cast data is valid for 24 hours.
+Language refreshes query five sources at the same time and independently: Crunchyroll's per-episode audio and subtitle tracks, AnimeSchedule's English audio/subtitle tracks, AniList voice cast, MAL voice cast through Jikan, and explicit Kitsu streaming-link language metadata. Importing an anime refreshes its language evidence immediately, and normal scheduled syncs refresh it again. Jikan's upstream outages are reported as warnings while the other providers continue; repeated failures open a cooldown that grows with the outage, and after a failure Jikan gets 5 seconds to answer instead of 15. Cached MAL cast data is valid for 24 hours.
 
 Identity must be proven before attaching languages. AnimeSchedule is looked up by AniList ID; an entry that publishes a different AniList link is refused, and a missing link proves nothing either way. Voice cast and streaming metadata require one authoritative mapping at confidence 100; fuzzy mappings cannot supply language evidence. Conflicting identities are reported and their automatic evidence is withdrawn. Successful provider snapshots replace that provider's previous evidence transactionally, including retired URLs; failed requests preserve the last successful snapshot. Manual overrides are preserved.
 

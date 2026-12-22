@@ -3,19 +3,18 @@ import { replaceProviderLanguageSnapshot } from "@anicore/db/language-status";
 import { animeLanguageEvidence, animeMappings } from "@anicore/db/schema";
 import { and, eq } from "drizzle-orm";
 import { withAnilistRetry } from "../../lib/anilist-rate-limit";
-import { formatHttpError } from "../../lib/http";
-import { waitForProvider } from "../../lib/provider-wait";
 import { voiceCastLanguages } from "../jikan/sync";
+import { anilistRequest } from "./client";
 
 export interface AnilistCastCharacter {
   role: string;
   node: { id: number };
   voiceActors: Array<{ id: number; name: { full: string }; languageV2: string | null }>;
 }
-const QUERY = `query($id:Int!,$page:Int!){Media(id:$id,type:ANIME){id characters(page:$page,perPage:50,role:MAIN,sort:ID){pageInfo{hasNextPage} edges{role node{id} voiceActors{id name{full} languageV2}}}}}`;
-let queue: Promise<void> = Promise.resolve();
-let lastRequestAt = 0;
-let nextRequestAt = 0;
+/** `Media` selection for one page of main-cast voice credits; takes a `$page` variable. */
+export const CAST_SELECTION =
+  "characters(page:$page,perPage:50,role:MAIN,sort:ID){pageInfo{hasNextPage} edges{role node{id} voiceActors{id name{full} languageV2}}}";
+const QUERY = `query($id:Int!,$page:Int!){Media(id:$id,type:ANIME){id ${CAST_SELECTION}}}`;
 
 export function validateAnilistCast(
   value: unknown,
@@ -64,38 +63,14 @@ export function validateAnilistCast(
   return { characters: media.characters.edges, hasNextPage: media.characters.pageInfo.hasNextPage };
 }
 
-async function requestCast(id: number, page: number) {
-  const operation = queue.then(async () => {
-    await waitForProvider(
-      Math.max(0, 1100 - (Date.now() - lastRequestAt), nextRequestAt - Date.now()),
-    );
-    lastRequestAt = Date.now();
-    const response = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ query: QUERY, variables: { id, page } }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const remaining = response.headers.get("x-ratelimit-remaining");
-    const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
-    if (remaining !== null && Number(remaining) <= 2 && reset > Date.now())
-      nextRequestAt = reset + 1000;
-    if (!response.ok) throw new Error(await formatHttpError("AniList voice cast", response));
-    return validateAnilistCast(await response.json(), id);
-  });
-  queue = operation.then(
-    () => undefined,
-    () => undefined,
-  );
-  return operation;
-}
-
 export async function fetchAnilistCast(id: string): Promise<AnilistCastCharacter[]> {
   if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))
     throw new Error("Invalid AniList cast ID");
   const characters: AnilistCastCharacter[] = [];
   for (let page = 1; page <= 20; page++) {
-    const result = await withAnilistRetry(() => requestCast(Number(id), page));
+    const result = await withAnilistRetry(async () =>
+      validateAnilistCast(await anilistRequest(QUERY, { id: Number(id), page }), Number(id)),
+    );
     if (
       result.characters.some((character) =>
         characters.some((existing) => existing.node.id === character.node.id),

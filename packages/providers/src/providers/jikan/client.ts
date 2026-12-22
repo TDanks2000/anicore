@@ -16,6 +16,9 @@ let lastRequestAt = 0;
 let consecutiveFailures = 0;
 let disabledUntil = 0;
 const BASE_COOLDOWN_MS = 60_000;
+const TIMEOUT_MS = 15_000;
+/** After a failure Jikan has to answer promptly to be trusted again. */
+const PROBE_TIMEOUT_MS = 5_000;
 const MAX_COOLDOWN_MS = 15 * 60_000;
 /** Thrown without a request while Jikan is cooling down; the outage is logged once on opening. */
 export class JikanCircuitOpenError extends Error {}
@@ -67,7 +70,7 @@ async function limitedFetch(url: string): Promise<Response> {
     lastRequestAt = Date.now();
     return fetch(url, {
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(consecutiveFailures > 0 ? PROBE_TIMEOUT_MS : TIMEOUT_MS),
     });
   });
   requestQueue = operation.then(

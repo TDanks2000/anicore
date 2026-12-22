@@ -339,9 +339,9 @@ async function persistMapping(
     ({ kind: "season", id: catalogue.seasons[0]!.season.id } as CrunchyrollAlignment["entity"]);
   const confidence = authoritative ? 100 : 90;
   const source = authoritative ? ("api" as const) : ("fuzzy" as const);
-  const written = new Set<number>();
   await clearMappings(context.id);
-  await db.transaction(async (tx) => {
+  const written = await db.transaction(async (tx) => {
+    const written = new Set<number>();
     const [stored] = await tx
       .insert(providerEntities)
       .values({
@@ -413,6 +413,7 @@ async function persistMapping(
         })
         .where(eq(episodes.id, row.id));
     }
+    return written;
   });
   if (written.size < aligned.length)
     log.warn(

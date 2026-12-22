@@ -1,8 +1,44 @@
-import type { AniListOperations } from "@api-wrappers/anilist-wrapper";
+import type { MediaSelect, SelectedMedia } from "@api-wrappers/anilist-wrapper";
 import type { ProviderAnimeData, ProviderEpisodeStill } from "../types";
 
-// ReturnType selects the last (selected-query) overload, not our default query.
-type AnilistMedia = NonNullable<AniListOperations.GetAnimeByIdQuery["Media"]>;
+/** Every AniList field the sync reads, so one request covers an anime. */
+export const MEDIA_FIELDS = {
+  id: true,
+  idMal: true,
+  siteUrl: true,
+  title: { romaji: true, english: true, native: true, userPreferred: true },
+  description: true,
+  format: true,
+  status: true,
+  source: true,
+  season: true,
+  seasonYear: true,
+  startDate: { year: true, month: true, day: true },
+  endDate: { year: true, month: true, day: true },
+  episodes: true,
+  duration: true,
+  countryOfOrigin: true,
+  isAdult: true,
+  genres: true,
+  synonyms: true,
+  averageScore: true,
+  meanScore: true,
+  popularity: true,
+  favourites: true,
+  trending: true,
+  coverImage: { extraLarge: true, large: true, medium: true, color: true },
+  bannerImage: true,
+  trailer: { id: true, site: true, thumbnail: true },
+  nextAiringEpisode: { episode: true, airingAt: true },
+  hashtag: true,
+  studios: { edges: { node: { id: true, name: true, isAnimationStudio: true } } },
+  tags: { name: true, category: true, rank: true },
+  externalLinks: { url: true, site: true, type: true },
+  relations: { edges: { relationType: true, node: { id: true, type: true } } },
+  streamingEpisodes: { title: true, thumbnail: true },
+} as const satisfies MediaSelect;
+
+export type AnilistMedia = SelectedMedia<typeof MEDIA_FIELDS>;
 
 function resolveTitle(media: AnilistMedia): string {
   return media.title?.romaji ?? media.title?.english ?? media.title?.native ?? String(media.id);
@@ -104,6 +140,19 @@ export function mapAnilistAnime(media: AnilistMedia): ProviderAnimeData {
       ]
     : [];
 
+  const relations = (media.relations?.edges ?? [])
+    .filter(
+      (e): e is NonNullable<typeof e> =>
+        e !== null &&
+        e.node !== null &&
+        (e.node.type as string) === "ANIME" &&
+        e.relationType !== null,
+    )
+    .map((e) => ({
+      anilistId: e.node!.id,
+      relationType: String(e.relationType!).toLowerCase(),
+    }));
+
   return {
     provider: "anilist",
     providerId: String(media.id),
@@ -154,6 +203,7 @@ export function mapAnilistAnime(media: AnilistMedia): ProviderAnimeData {
     tags,
     externalLinks,
     authoritativeMappings,
-    // Relations and episode stills need a second query; handled in sync.ts.
+    ...(relations.length ? { relations } : {}),
+    episodeStills: mapEpisodeStills(media.streamingEpisodes),
   };
 }

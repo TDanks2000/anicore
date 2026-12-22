@@ -335,6 +335,7 @@ export class SyncEngine {
       id: number,
       index: number,
       reportIssue: (kind: "rate-limit" | "error") => void,
+      bar: ProgressBar,
     ) => Promise<TFetched>,
     processFn: (
       id: number,
@@ -425,7 +426,7 @@ export class SyncEngine {
         try {
           result = {
             status: "fulfilled",
-            value: await fetchFn(id, batchIndices[j]!, (kind) => recordFetchIssue(j, kind)),
+            value: await fetchFn(id, batchIndices[j]!, (kind) => recordFetchIssue(j, kind), bar),
           };
         } catch (reason) {
           result = { status: "rejected", reason };

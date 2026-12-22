@@ -35,7 +35,7 @@ async function runImport(anilistId: number): Promise<AnimeImportResult> {
         `AniZip enrichment for AniList ${anilistId}: ${error instanceof Error ? error.message : String(error)}`,
       ),
     );
-    const languageSync = await syncLanguageStatusForAnime(result.animeId);
+    const languageSync = await syncLanguageStatusForAnime(result.animeId, { cast: result.cast });
     for (const error of languageSync.errors)
       console.warn(`Language enrichment for AniList ${anilistId}: ${error}`);
     for (const warning of languageSync.warnings)

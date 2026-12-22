@@ -1,4 +1,4 @@
-import { formatHttpError, isCloudflareChallenge } from "../../lib/http";
+import { formatHttpError, isCloudflareBlock, isCloudflareChallenge } from "../../lib/http";
 import { waitForProvider } from "../../lib/provider-wait";
 import { cleanSynopsis } from "../episode-fields";
 
@@ -9,6 +9,8 @@ const ANONYMOUS_CLIENT = "Basic Y3Jfd2ViOg==";
 const USER_AGENT = "anicore/0.1 (+https://github.com/TDanks2000/anicore)";
 const DEVICE_ID = crypto.randomUUID();
 const CHALLENGE_COOLDOWN_MS = 15 * 60_000;
+/** The owner refuses this network on purpose, so asking again soon is pointless. */
+const BLOCK_COOLDOWN_MS = 6 * 60 * 60_000;
 const RATE_MS = 300;
 const GUID = /^[A-Z0-9]{6,40}$/;
 
@@ -53,14 +55,14 @@ let queue: Promise<void> = Promise.resolve();
 let lastRequestAt = 0;
 let blockedUntil = 0;
 
-/** An upstream access challenge, never a successful empty catalogue. */
+/** An upstream access challenge or network block, never a successful empty catalogue. */
 export class CrunchyrollAccessBlockedError extends Error {
   constructor(
     public readonly retryAt: number,
     status?: number,
   ) {
     super(
-      `Crunchyroll access blocked: Cloudflare challenge${status ? ` (HTTP ${status})` : ""}; ` +
+      `Crunchyroll access blocked: refused by Cloudflare${status ? ` (HTTP ${status})` : ""}; ` +
         `retry after ${new Date(retryAt).toISOString()}. Existing evidence is preserved; other language providers can continue.`,
     );
   }
@@ -70,9 +72,10 @@ function assertAccessAvailable(): void {
   if (blockedUntil > Date.now()) throw new CrunchyrollAccessBlockedError(blockedUntil);
 }
 
-async function assertNotChallenged(response: Response): Promise<void> {
-  if (!(await isCloudflareChallenge(response))) return;
-  blockedUntil = Date.now() + CHALLENGE_COOLDOWN_MS;
+async function assertNotRefused(response: Response): Promise<void> {
+  const blocked = await isCloudflareBlock(response);
+  if (!blocked && !(await isCloudflareChallenge(response))) return;
+  blockedUntil = Date.now() + (blocked ? BLOCK_COOLDOWN_MS : CHALLENGE_COOLDOWN_MS);
   token = null;
   void response.body?.cancel().catch(() => {});
   throw new CrunchyrollAccessBlockedError(blockedUntil, response.status);
@@ -103,7 +106,7 @@ async function accessToken(): Promise<string> {
     }),
     signal: AbortSignal.timeout(15_000),
   });
-  await assertNotChallenged(response);
+  await assertNotRefused(response);
   if (!response.ok) throw new Error(await formatHttpError("Crunchyroll token", response));
   const body = (await response.json()) as { access_token?: unknown; expires_in?: unknown };
   if (typeof body.access_token !== "string" || !body.access_token)
@@ -132,7 +135,7 @@ async function get<T>(path: string): Promise<T | null> {
         },
         signal: AbortSignal.timeout(15_000),
       });
-      await assertNotChallenged(response);
+      await assertNotRefused(response);
       if (response.status === 401 && attempt === 0) {
         token = null;
         await response.body?.cancel();

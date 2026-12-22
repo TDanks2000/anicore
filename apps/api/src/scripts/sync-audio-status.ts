@@ -1,7 +1,10 @@
 import { closeDb, db, type SyncLease, tryAcquireSyncLease } from "@anicore/db";
 import { syncAnimeLanguageEvidenceFromEpisodeStatuses } from "@anicore/db/language-status";
 import { anime, animeMappings, episodeLanguageStatus, episodes } from "@anicore/db/schema";
-import { syncAnilistCastLanguages } from "@anicore/providers/anilist/languages";
+import {
+  type AnilistCastCharacter,
+  syncAnilistCastLanguages,
+} from "@anicore/providers/anilist/languages";
 import { type DubSyncResult, syncDubStatus } from "@anicore/providers/animeschedule/sync";
 import { syncCrunchyrollLanguages } from "@anicore/providers/crunchyroll/sync";
 import { syncVoiceCastLanguages } from "@anicore/providers/jikan/sync";
@@ -125,11 +128,24 @@ export const LANGUAGE_SYNC_PROVIDERS = {
   "kitsu-languages": syncKitsuLanguages,
 };
 
+/** `cast` is the AniList main cast when the caller has just fetched it. */
 export async function syncLanguageStatusForAnime(
   animeId: number,
-  runStage?: <T>(name: string, operation: () => Promise<T>) => Promise<T>,
+  {
+    cast,
+    runStage,
+  }: {
+    cast?: AnilistCastCharacter[] | null;
+    runStage?: <T>(name: string, operation: () => Promise<T>) => Promise<T>;
+  } = {},
 ): Promise<{ errors: string[]; warnings: string[] }> {
-  return syncLanguageProviders(animeId, LANGUAGE_SYNC_PROVIDERS, runStage);
+  const providers = cast
+    ? {
+        ...LANGUAGE_SYNC_PROVIDERS,
+        "anilist-cast": (id: number) => syncAnilistCastLanguages(id, async () => cast),
+      }
+    : LANGUAGE_SYNC_PROVIDERS;
+  return syncLanguageProviders(animeId, providers, runStage);
 }
 
 // ── Pass 1: Derived original audio ────────────────────────────────────────────

@@ -15,6 +15,26 @@ afterEach(() => {
 });
 
 describe("Crunchyroll anonymous client", () => {
+  test("a network block pauses requests, while a refused login stays an ordinary failure", async () => {
+    let calls = 0;
+    const answer = (body: Record<string, unknown>) => {
+      globalThis.fetch = (async () => {
+        calls++;
+        return Response.json(body, { status: 403 });
+      }) as unknown as typeof fetch;
+    };
+    answer({ error: "invalid_client" });
+    for (let i = 0; i < 2; i++)
+      await expect(fetchSeries(series.id)).rejects.not.toBeInstanceOf(
+        CrunchyrollAccessBlockedError,
+      );
+    expect(calls).toBe(2);
+    answer({ title: "Error 1005: Access denied", error_code: 1005, cloudflare_error: true });
+    for (let i = 0; i < 2; i++)
+      await expect(fetchSeries(series.id)).rejects.toBeInstanceOf(CrunchyrollAccessBlockedError);
+    expect(calls).toBe(3);
+  });
+
   test("acquires an explicit anonymous device grant and reuses it for catalogue reads", async () => {
     let tokenCalls = 0;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {

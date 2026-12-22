@@ -1,4 +1,4 @@
-import { formatHttpError, isCloudflareChallenge } from "../../lib/http";
+import { formatHttpError, isCloudflareBlock, isCloudflareChallenge } from "../../lib/http";
 import { log } from "../../lib/logger";
 
 const KITSU_GRAPHQL_URL = "https://kitsu.io/api/graphql";
@@ -10,7 +10,7 @@ let blockedUntil = 0;
 export class KitsuAccessBlockedError extends Error {
   constructor(public readonly retryAt: number) {
     super(
-      `Kitsu access blocked: Cloudflare challenge; retry after ${new Date(retryAt).toISOString()}`,
+      `Kitsu access blocked: refused by Cloudflare; retry after ${new Date(retryAt).toISOString()}`,
     );
   }
 }
@@ -175,7 +175,7 @@ async function gql<T>(
     signal: AbortSignal.timeout(15_000),
   });
 
-  if (await isCloudflareChallenge(res)) {
+  if ((await isCloudflareBlock(res)) || (await isCloudflareChallenge(res))) {
     blockedUntil = Date.now() + CHALLENGE_COOLDOWN_MS;
     throw new KitsuAccessBlockedError(blockedUntil);
   }
