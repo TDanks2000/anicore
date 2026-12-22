@@ -2,6 +2,9 @@
 
 All notable changes to this project, newest first.
 
+- ✨ Redesign the anime detail dialog: facts and synopsis stay on the left, with Episodes, Sources, Languages and More as tabs.
+- 🐛 Open dropdown menus above dialogs; the episode language menu opened behind the anime detail dialog.
+
 - ✨ Redesign the dashboard with sidebar navigation and a new dark and light theme. Run settings open in a side panel, connection settings sit at the foot of the sidebar, the Sync screen shows recent activity and the speed since it was opened, and Ctrl K jumps to the catalog search.
 
 - ⚡ Sync faster: one AniList request for each group of anime instead of three per anime, several anime matched at once, and all language sources queried together. Imports and language refreshes through the API are faster for the same reason.
