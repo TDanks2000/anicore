@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimeDetailDialog } from "@/components/catalog/anime-detail-dialog";
+import { PageHeader } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectItem } from "@/components/ui/select";
 import { type AnimeListItem, fetchAnimeFull } from "@/lib/anime-api";
@@ -108,227 +108,226 @@ export function LanguageReviewView({ apiUrl }: { apiUrl: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Language Review</h1>
-        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+    <>
+      <PageHeader title="Language review" detail="Read-only · manual overrides excluded">
+        {token ? (
+          <Button size="sm" variant="outline" onClick={disconnect}>
+            Disconnect
+          </Button>
+        ) : null}
+      </PageHeader>
+      <div className="flex max-w-2xl flex-col gap-3 px-5 py-4">
+        <p className="text-sm text-muted-foreground">
           Investigate unknown and possible language tracks using their recorded evidence, provider
-          mappings and episode coverage. This workspace is read-only; manual overrides are excluded.
+          mappings and episode coverage.
         </p>
-      </div>
-      <Card>
-        <CardContent className="flex flex-col gap-3 p-5">
-          <p className="break-all text-sm text-muted-foreground">API: {apiUrl}</p>
-          {token ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm">
-                Admin token supplied · kept in memory until you leave this view
+        <p className="text-xs break-all text-muted-foreground">API: {apiUrl}</p>
+        {token ? (
+          <p className="text-xs text-muted-foreground">
+            Admin token supplied · kept in memory until you leave this view
+          </p>
+        ) : (
+          <form
+            className="flex flex-col gap-3 sm:flex-row sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!tokenDraft.trim()) return;
+              setToken(tokenDraft.trim());
+              setTokenDraft("");
+              setPage(1);
+            }}
+          >
+            <div className="flex-1">
+              <label htmlFor="review-admin-token" className="mb-2 block text-sm font-medium">
+                Admin token
+              </label>
+              <Input
+                id="review-admin-token"
+                type="password"
+                autoComplete="off"
+                value={tokenDraft}
+                onChange={(event) => setTokenDraft(event.target.value)}
+                required
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                Use ANICORE_ADMIN_TOKEN. The sync monitor code does not grant admin access.
               </p>
-              <Button variant="outline" onClick={disconnect}>
-                Disconnect
-              </Button>
             </div>
-          ) : (
-            <form
-              className="flex flex-col gap-3 sm:flex-row sm:items-end"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!tokenDraft.trim()) return;
-                setToken(tokenDraft.trim());
-                setTokenDraft("");
-                setPage(1);
-              }}
-            >
-              <div className="flex-1">
-                <label htmlFor="review-admin-token" className="mb-2 block text-sm font-medium">
-                  Admin token
-                </label>
-                <Input
-                  id="review-admin-token"
-                  type="password"
-                  autoComplete="off"
-                  value={tokenDraft}
-                  onChange={(event) => setTokenDraft(event.target.value)}
-                  required
-                />
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Use ANICORE_ADMIN_TOKEN. The sync monitor code does not grant admin access.
-                </p>
-              </div>
-              <Button type="submit" disabled={!tokenDraft.trim()}>
-                Connect
-              </Button>
-            </form>
-          )}
-          {error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
-        </CardContent>
-      </Card>
+            <Button type="submit" disabled={!tokenDraft.trim()}>
+              Connect
+            </Button>
+          </form>
+        )}
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+      </div>
       {token ? (
-        <Card>
-          <CardContent className="flex flex-col gap-4 p-5">
-            <form
-              className="flex flex-wrap items-end gap-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setFilters({ ...draftFilters });
+        <div className="border-t border-border">
+          <form
+            className="flex flex-wrap items-end gap-3 border-b border-border px-5 py-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setFilters({ ...draftFilters });
+              setPage(1);
+              setRefresh((n) => n + 1);
+            }}
+          >
+            <div className="w-full sm:w-40">
+              <label htmlFor="review-language" className="mb-2 block text-xs font-medium">
+                Language code
+              </label>
+              <Input
+                id="review-language"
+                placeholder="All languages"
+                maxLength={35}
+                value={draftFilters.languageCode}
+                onChange={(event) =>
+                  setDraftFilters({ ...draftFilters, languageCode: event.target.value })
+                }
+              />
+            </div>
+            <Select
+              aria-label="Review media type"
+              value={draftFilters.mediaType}
+              onValueChange={(value) =>
+                setDraftFilters({
+                  ...draftFilters,
+                  mediaType: value as LanguageReviewFilters["mediaType"],
+                })
+              }
+              containerClassName="w-40"
+            >
+              <SelectItem value="">All media</SelectItem>
+              <SelectItem value="audio">Audio</SelectItem>
+              <SelectItem value="subtitle">Subtitles</SelectItem>
+            </Select>
+            <Select
+              aria-label="Review status"
+              value={draftFilters.status}
+              onValueChange={(value) =>
+                setDraftFilters({
+                  ...draftFilters,
+                  status: value as LanguageReviewFilters["status"],
+                })
+              }
+              containerClassName="w-40"
+            >
+              <SelectItem value="">All review statuses</SelectItem>
+              <SelectItem value="unknown">Unknown</SelectItem>
+              <SelectItem value="possible">Possible</SelectItem>
+            </Select>
+            <Button type="submit" variant="outline" disabled={loading}>
+              Apply filters
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={loading}
+              onClick={() => {
+                setDraftFilters(EMPTY_FILTERS);
+                setFilters(EMPTY_FILTERS);
                 setPage(1);
                 setRefresh((n) => n + 1);
               }}
             >
-              <div className="w-full sm:w-40">
-                <label htmlFor="review-language" className="mb-2 block text-xs font-medium">
-                  Language code
-                </label>
-                <Input
-                  id="review-language"
-                  placeholder="All languages"
-                  maxLength={35}
-                  value={draftFilters.languageCode}
-                  onChange={(event) =>
-                    setDraftFilters({ ...draftFilters, languageCode: event.target.value })
-                  }
-                />
-              </div>
-              <Select
-                aria-label="Review media type"
-                value={draftFilters.mediaType}
-                onValueChange={(value) =>
-                  setDraftFilters({
-                    ...draftFilters,
-                    mediaType: value as LanguageReviewFilters["mediaType"],
-                  })
-                }
-                containerClassName="w-40"
-              >
-                <SelectItem value="">All media</SelectItem>
-                <SelectItem value="audio">Audio</SelectItem>
-                <SelectItem value="subtitle">Subtitles</SelectItem>
-              </Select>
-              <Select
-                aria-label="Review status"
-                value={draftFilters.status}
-                onValueChange={(value) =>
-                  setDraftFilters({
-                    ...draftFilters,
-                    status: value as LanguageReviewFilters["status"],
-                  })
-                }
-                containerClassName="w-40"
-              >
-                <SelectItem value="">All review statuses</SelectItem>
-                <SelectItem value="unknown">Unknown</SelectItem>
-                <SelectItem value="possible">Possible</SelectItem>
-              </Select>
-              <Button type="submit" variant="outline" disabled={loading}>
-                Apply filters
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={loading}
-                onClick={() => {
-                  setDraftFilters(EMPTY_FILTERS);
-                  setFilters(EMPTY_FILTERS);
-                  setPage(1);
-                  setRefresh((n) => n + 1);
-                }}
-              >
-                Clear filters
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loading}
-                onClick={() => setRefresh((n) => n + 1)}
-              >
-                Refresh
-              </Button>
-            </form>
-            <p role="status" className="text-sm text-muted-foreground">
-              {loading
-                ? "Loading review queue…"
-                : total === null
-                  ? "Review queue"
-                  : `${total.toLocaleString()} language results to review`}
+              Clear filters
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading}
+              onClick={() => setRefresh((n) => n + 1)}
+            >
+              Refresh
+            </Button>
+          </form>
+          <p
+            role="status"
+            className="border-b border-border px-5 py-2 text-xs text-muted-foreground"
+          >
+            {loading
+              ? "Loading review queue…"
+              : total === null
+                ? "Review queue"
+                : `${total.toLocaleString()} language results to review`}
+          </p>
+          {!loading && !error && items.length === 0 ? (
+            <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+              No uncertain language results match these filters.
             </p>
-            {!loading && !error && items.length === 0 ? (
-              <p className="rounded-lg border border-border p-5 text-sm">
-                No uncertain language results match these filters.
-              </p>
-            ) : null}
-            <ul className="grid gap-3 lg:grid-cols-2">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="flex w-full flex-col gap-2 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                    onClick={() => {
-                      setAnime(null);
-                      setSelected(item);
-                    }}
-                  >
-                    <span className="font-medium">
-                      {item.anime?.titleRomaji ?? `Anime ${item.animeId}`}
-                    </span>
-                    {item.anime?.titleEnglish &&
-                    item.anime.titleEnglish !== item.anime.titleRomaji ? (
-                      <span className="text-xs text-muted-foreground">
-                        {item.anime.titleEnglish}
-                      </span>
-                    ) : null}
-                    <span className="flex flex-wrap items-center gap-2 text-sm">
-                      <Badge variant={animeLanguageStatusTone(item.status)}>
-                        {animeLanguageStatusLabel(item.status)}
-                      </Badge>
-                      {formatLanguageName(item.languageCode)} ·{" "}
-                      {item.mediaType === "audio" ? "Audio" : "Subtitles"}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      Evidence weight {item.confidence}/100 · Open evidence &amp; mappings
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-muted-foreground">
-                Page {page}
-                {total !== null ? ` of ${Math.max(1, Math.ceil(total / 25))}` : ""} · 25 results per
-                page
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  disabled={loading || page === 1}
-                  onClick={() => setPage((n) => n - 1)}
+          ) : null}
+          <ul>
+            {items.map((item) => (
+              <li key={item.id} className="border-b border-border">
+                <button
+                  type="button"
+                  className="flex w-full flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                  onClick={() => {
+                    setAnime(null);
+                    setSelected(item);
+                  }}
                 >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={
-                    loading || !!error || (total === null ? items.length < 25 : page * 25 >= total)
-                  }
-                  onClick={() => setPage((n) => n + 1)}
-                >
-                  Next
-                </Button>
-              </div>
+                  <span className="text-sm font-medium">
+                    {item.anime?.titleRomaji ?? `Anime ${item.animeId}`}
+                  </span>
+                  {item.anime?.titleEnglish &&
+                  item.anime.titleEnglish !== item.anime.titleRomaji ? (
+                    <span className="text-xs text-muted-foreground">{item.anime.titleEnglish}</span>
+                  ) : null}
+                  <span className="flex flex-wrap items-center gap-2 text-sm">
+                    <Badge variant={animeLanguageStatusTone(item.status)}>
+                      {animeLanguageStatusLabel(item.status)}
+                    </Badge>
+                    {formatLanguageName(item.languageCode)} ·{" "}
+                    {item.mediaType === "audio" ? "Audio" : "Subtitles"}
+                  </span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    Evidence weight {item.confidence}/100 · Open evidence &amp; mappings
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+            <span className="text-xs text-muted-foreground">
+              Page {page}
+              {total !== null ? ` of ${Math.max(1, Math.ceil(total / 25))}` : ""} · 25 results per
+              page
+            </span>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                disabled={loading || page === 1}
+                onClick={() => setPage((n) => n - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                disabled={
+                  loading || !!error || (total === null ? items.length < 25 : page * 25 >= total)
+                }
+                onClick={() => setPage((n) => n + 1)}
+              >
+                Next
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : null}
       {detailLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="px-5 py-2 text-sm text-muted-foreground">
           Loading selected anime…
         </p>
       ) : null}
       {detailError ? (
-        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 px-5 py-2 text-sm text-destructive"
+        >
           <span>{detailError}</span>
           <Button variant="outline" onClick={() => setDetailRetry((n) => n + 1)}>
             Retry details
@@ -347,6 +346,6 @@ export function LanguageReviewView({ apiUrl }: { apiUrl: string }) {
           setAnime(null);
         }}
       />
-    </div>
+    </>
   );
 }

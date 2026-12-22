@@ -11,12 +11,15 @@ export function Dialog({
   onClose,
   labelledBy,
   className,
+  sheet = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   labelledBy?: string;
   className?: string;
+  /** Full-height panel against the right edge. */
+  sheet?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -50,7 +53,9 @@ export function Dialog({
       className={cn(
         // The UA stylesheet gives <dialog> `overflow: auto`; the panel owns its
         // own scroll area, so hide the outer one to avoid double scrollbars.
-        "m-auto w-[calc(100vw-2rem)] max-w-4xl overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-lg outline-none",
+        "m-auto w-[calc(100vw-2rem)] max-w-4xl overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-2xl outline-none",
+        sheet &&
+          "mr-0 h-dvh max-h-dvh w-full max-w-md overflow-y-auto rounded-none border-y-0 border-r-0",
         className,
       )}
       onClick={(event) => {

@@ -46,10 +46,3 @@ export function completionPercent(status: SyncMonitorStatus | null): number {
   const done = Math.max(0, current - status.startIndex);
   return Math.max(0, Math.min(100, Math.round((done / status.total) * 100)));
 }
-
-export function statusVariant(state?: SyncMonitorStatus["state"]) {
-  if (state === "running") return "default" as const;
-  if (state === "completed") return "secondary" as const;
-  if (state === "failed") return "destructive" as const;
-  return "outline" as const;
-}

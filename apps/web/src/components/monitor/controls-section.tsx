@@ -107,7 +107,8 @@ export function ControlsSection(props: {
 
       <Button
         size="sm"
-        variant="destructive"
+        variant="outline"
+        className="text-destructive hover:text-destructive"
         disabled={disabled || !active}
         onClick={() => void run("stop", "Stop requested.")}
       >

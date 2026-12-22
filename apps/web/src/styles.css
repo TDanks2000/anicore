@@ -1,73 +1,61 @@
 @import "tailwindcss";
 
-/* ── Design tokens ───────────────────────────────────────────────────────────
-   A restrained, tool-like palette: cool neutrals, a single teal brand accent,
-   and semantic status colors. Light is the default; `.dark` overrides. */
+/* Flat neutral surfaces separated by hairlines, one teal accent, semantic status colors. */
 @theme {
-  --font-sans: "Inter", "IBM Plex Sans", "Aptos", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: "Geist", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  --color-background: hsl(220 20% 97%);
-  --color-foreground: hsl(222 24% 11%);
-  --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(222 24% 11%);
-  --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(222 24% 11%);
-  --color-primary: hsl(173 80% 27%);
-  --color-primary-foreground: hsl(0 0% 100%);
-  --color-secondary: hsl(220 16% 93%);
-  --color-secondary-foreground: hsl(222 24% 16%);
-  --color-muted: hsl(220 16% 94%);
-  --color-muted-foreground: hsl(220 12% 44%);
-  --color-accent: hsl(220 16% 93%);
-  --color-accent-foreground: hsl(222 24% 13%);
-  --color-destructive: hsl(0 68% 46%);
-  --color-destructive-foreground: hsl(0 0% 100%);
-  --color-success: hsl(152 62% 34%);
-  --color-warning: hsl(32 88% 44%);
-  --color-border: hsl(220 16% 87%);
-  --color-input: hsl(220 16% 85%);
-  --color-ring: hsl(173 80% 32%);
+  --color-background: #f7f7f8;
+  --color-foreground: #141416;
+  --color-card: #ffffff;
+  --color-card-foreground: #141416;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #141416;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ededf0;
+  --color-secondary-foreground: #222226;
+  --color-muted: #efeff1;
+  --color-muted-foreground: #62626b;
+  --color-accent: #ededf0;
+  --color-accent-foreground: #141416;
+  --color-destructive: #c2261c;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #157347;
+  --color-warning: #8f5200;
+  --color-border: #e6e6e9;
+  --color-input: #d5d5da;
+  --color-ring: #0f766e;
 
-  --radius-xs: 0.375rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
-
-  --shadow-xs: 0 1px 2px 0 hsl(220 30% 12% / 0.05);
-  --shadow-sm: 0 1px 2px 0 hsl(220 30% 12% / 0.05), 0 1px 3px 0 hsl(220 30% 12% / 0.06);
-  --shadow-md: 0 4px 12px -2px hsl(220 30% 12% / 0.08), 0 2px 6px -2px hsl(220 30% 12% / 0.06);
-  --shadow-lg: 0 12px 32px -8px hsl(220 30% 12% / 0.14), 0 4px 12px -4px hsl(220 30% 12% / 0.08);
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.3125rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
 }
 
 .dark {
-  --color-background: hsl(222 26% 8%);
-  --color-foreground: hsl(216 24% 94%);
-  --color-card: hsl(222 24% 11%);
-  --color-card-foreground: hsl(216 24% 94%);
-  --color-popover: hsl(222 24% 11%);
-  --color-popover-foreground: hsl(216 24% 94%);
-  --color-primary: hsl(172 72% 44%);
-  --color-primary-foreground: hsl(222 30% 8%);
-  --color-secondary: hsl(222 20% 17%);
-  --color-secondary-foreground: hsl(216 24% 92%);
-  --color-muted: hsl(222 18% 15%);
-  --color-muted-foreground: hsl(218 14% 64%);
-  --color-accent: hsl(222 20% 18%);
-  --color-accent-foreground: hsl(216 24% 92%);
-  --color-destructive: hsl(0 72% 58%);
-  --color-destructive-foreground: hsl(0 0% 100%);
-  --color-success: hsl(152 58% 46%);
-  --color-warning: hsl(32 90% 58%);
-  --color-border: hsl(222 18% 20%);
-  --color-input: hsl(222 18% 24%);
-  --color-ring: hsl(172 72% 46%);
-
-  --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
-  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.35), 0 1px 3px 0 hsl(0 0% 0% / 0.3);
-  --shadow-md: 0 4px 14px -2px hsl(0 0% 0% / 0.45), 0 2px 6px -2px hsl(0 0% 0% / 0.4);
-  --shadow-lg: 0 16px 40px -10px hsl(0 0% 0% / 0.6), 0 6px 16px -6px hsl(0 0% 0% / 0.5);
+  --color-background: #0a0a0b;
+  --color-foreground: #ededef;
+  --color-card: #111113;
+  --color-card-foreground: #ededef;
+  --color-popover: #151518;
+  --color-popover-foreground: #ededef;
+  --color-primary: #2dd4bf;
+  --color-primary-foreground: #06201c;
+  --color-secondary: #1b1b1f;
+  --color-secondary-foreground: #ededef;
+  --color-muted: #1b1b1f;
+  --color-muted-foreground: #9b9ba4;
+  --color-accent: #1b1b1f;
+  --color-accent-foreground: #ededef;
+  --color-destructive: #ff7a72;
+  --color-destructive-foreground: #2a0a08;
+  --color-success: #4ade80;
+  --color-warning: #f5b94f;
+  --color-border: #232327;
+  --color-input: #2e2e34;
+  --color-ring: #2dd4bf;
 }
 
 * {
@@ -84,16 +72,9 @@ body {
   background-color: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-}
-
-@supports not (font-variation-settings: normal) {
-  body {
-    font-family: "IBM Plex Sans", "Aptos", "Segoe UI", system-ui, sans-serif;
-  }
 }
 
 ::selection {
@@ -132,9 +113,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-svg {
-  width: 1rem;
-  height: 1rem;
+/* Layered so size utilities on icons still win. */
+@layer base {
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
 }
 
 @keyframes anicore-pulse {

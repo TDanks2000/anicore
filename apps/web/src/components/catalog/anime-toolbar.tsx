@@ -108,7 +108,7 @@ export function AnimeToolbar({ query, searchRef, onSearch, onFilter, onClear }: 
 
           <Select
             aria-label="Filter by season"
-            containerClassName="min-w-0 xl:w-[7.5rem]"
+            containerClassName="min-w-0 xl:w-[9rem]"
             value={query.season}
             onValueChange={(value) => onFilter({ season: value })}
           >
