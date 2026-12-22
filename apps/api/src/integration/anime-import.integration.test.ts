@@ -29,11 +29,6 @@ mock.module("@anicore/providers/anilist/sync", () => ({
     return { ...(await upsertAnimeFromProvider(data)), data };
   },
 }));
-mock.module("@anicore/providers/anizip/sync", () => ({
-  syncAniZip: async () => {
-    throw new Error("AniZip: 503");
-  },
-}));
 mock.module("@anicore/providers/lib/cache", () => ({
   ...realCache,
   appendAnilistId: (id: number) => queuedIds.push(id),
@@ -58,9 +53,15 @@ function importAnime(body: unknown, token = TOKEN) {
   );
 }
 
+const originalFetch = globalThis.fetch;
+
 describeWithDatabase("AniList import", () => {
   beforeEach(async () => {
     await resetTestDatabase();
+    // AniZip is down: its outage must not fail the import. Module mocks outlive
+    // this file, so only the network is replaced.
+    globalThis.fetch = (async () =>
+      new Response("unavailable", { status: 503 })) as unknown as typeof fetch;
     fetchCalls.length = 0;
     queuedIds.length = 0;
     enrichedIds.length = 0;
@@ -68,6 +69,7 @@ describeWithDatabase("AniList import", () => {
   });
 
   afterAll(async () => {
+    globalThis.fetch = originalFetch;
     delete process.env.ANICORE_ADMIN_TOKEN;
     await closeDb();
   });
