@@ -34,6 +34,7 @@ const DEAD_PROXY_FILE = `${CACHE_DIR}/dead_proxies.txt`;
 const DEFAULT_PROXY_BYPASS_HOSTS = new Set([
   "raw.githubusercontent.com",
   "kitsu.io",
+  "api.ani.zip",
   "api4.thetvdb.com",
   "api.themoviedb.org",
   "animeschedule.net",

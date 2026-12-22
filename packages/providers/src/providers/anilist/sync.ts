@@ -1,13 +1,22 @@
 import { upsertAnimeFromProvider } from "../index";
 import type { ProviderAnimeData, ProviderRelation } from "../types";
 import { anilistClient } from "./client";
-import { mapAnilistAnime } from "./mapper";
+import { mapAnilistAnime, mapEpisodeStills } from "./mapper";
 
 /** Fetch + map an AniList entry without touching the database. */
 export async function fetchAnilistAnime(id: number): Promise<ProviderAnimeData> {
-  const [mediaResult, relationsResult] = await Promise.all([
+  const [mediaResult, extrasResult] = await Promise.all([
     anilistClient.anime.getAnimeById(id),
-    anilistClient.anime.getRelations(id).catch(() => null),
+    anilistClient.anime
+      .getAnimeById(id, {
+        select: {
+          media: {
+            relations: { edges: { relationType: true, node: { id: true, type: true } } },
+            streamingEpisodes: { title: true, thumbnail: true },
+          },
+        },
+      })
+      .catch(() => null),
   ]);
 
   if (!mediaResult.Media) {
@@ -16,7 +25,7 @@ export async function fetchAnilistAnime(id: number): Promise<ProviderAnimeData> 
 
   const data = mapAnilistAnime(mediaResult.Media);
 
-  const relations: ProviderRelation[] = (relationsResult?.Media?.relations?.edges ?? [])
+  const relations: ProviderRelation[] = (extrasResult?.media?.relations?.edges ?? [])
     .filter(
       (e): e is NonNullable<typeof e> =>
         e !== null &&
@@ -32,6 +41,7 @@ export async function fetchAnilistAnime(id: number): Promise<ProviderAnimeData> 
   if (relations.length) {
     data.relations = relations;
   }
+  data.episodeStills = mapEpisodeStills(extrasResult?.media?.streamingEpisodes);
 
   return data;
 }

@@ -1,13 +1,26 @@
 import { db } from "@anicore/db";
 import { animeMappings, episodeMappings, episodes } from "@anicore/db/schema";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { log } from "../../lib/logger";
-import { electSolePrimaryMapping } from "../authoritative-cross-mappings";
+import {
+  deleteAutomaticEpisodeMappings,
+  electSolePrimaryMapping,
+} from "../authoritative-cross-mappings";
 import type { ProviderAnimeData } from "../types";
-import { fetchKitsuEpisodes, fetchKitsuEpisodeTitles } from "./client";
+import {
+  fetchKitsuAnime,
+  fetchKitsuEpisodes,
+  fetchKitsuEpisodeTitles,
+  type KitsuSearchNode,
+} from "./client";
 import { conflictingKitsuIdentities, formatKitsuIdentityConflict } from "./identity";
 import { type MappedEpisode, mapKitsuAnime, mapKitsuEpisodes } from "./mapper";
-import { findKitsuMatch, isAuthoritativeMatch, type MatchHints } from "./matching";
+import {
+  contradictsCrossReferences,
+  findKitsuMatch,
+  isAuthoritativeMatch,
+  type MatchHints,
+} from "./matching";
 
 export type { MatchHints } from "./matching";
 
@@ -114,16 +127,33 @@ async function repairAuthoritativeKitsuMapping(
   });
 }
 
+/** Withdraws superseded Kitsu identities together with the episode links they produced. */
+async function removeKitsuIdentities(animeId: number, providerIds: string[]): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(animeMappings)
+      .where(
+        and(
+          eq(animeMappings.animeId, animeId),
+          eq(animeMappings.provider, "kitsu"),
+          inArray(animeMappings.providerId, providerIds),
+        ),
+      );
+    await deleteAutomaticEpisodeMappings(tx, animeId, "kitsu");
+  });
+}
+
+/** Records the identity; false when a stronger claim to either side already exists. */
 async function insertKitsuMapping(
   animeId: number,
   kitsuData: ProviderAnimeData,
   isAuthoritative: boolean,
   kitsuEpisodeProviderIds: string[],
-): Promise<void> {
+): Promise<boolean> {
   // A sync plugin is expected to resolve one Kitsu identity for an AniCore anime.
-  // If matching changes from A to B, adding B beside A would make future reads
-  // ambiguous and hide a potentially serious remap. Fail closed regardless of
-  // provenance; an explicit repair can then decide what metadata must move.
+  // A stored identity is re-verified by ID first, so reaching here with a
+  // different one means Kitsu dropped or disowned the old record: replace it.
+  // A manual mapping stays, and a title guess never displaces a cross-reference.
   const existingForAnime = await db
     .select({
       providerId: animeMappings.providerId,
@@ -135,7 +165,18 @@ async function insertKitsuMapping(
 
   const identityConflicts = conflictingKitsuIdentities(existingForAnime, kitsuData.providerId);
   if (identityConflicts.length > 0) {
-    throw new Error(formatKitsuIdentityConflict(kitsuData.providerId, identityConflicts));
+    if (
+      identityConflicts.some(
+        ({ source }) => source === "manual" || (source !== "fuzzy" && !isAuthoritative),
+      )
+    ) {
+      log.warn(formatKitsuIdentityConflict(kitsuData.providerId, identityConflicts));
+      return false;
+    }
+    await removeKitsuIdentities(
+      animeId,
+      identityConflicts.map((conflict) => conflict.providerId),
+    );
   }
 
   const provenance = kitsuMappingProvenance(isAuthoritative);
@@ -182,12 +223,40 @@ async function insertKitsuMapping(
         `Reassigned stale fuzzy Kitsu mapping ${kitsuData.providerId} from anime ${repairedFromAnimeId} to ${animeId} using Kitsu's AniList mapping`,
       );
       await electSolePrimaryMapping(db, animeId, "kitsu");
-      return;
+      return true;
     }
 
-    throw new Error(`Kitsu mapping ${kitsuData.providerId} already belongs to another anime`);
+    log.warn(
+      `Kitsu ${kitsuData.providerId} is already mapped to another anime on equal evidence; leaving anime ${animeId} unmatched`,
+    );
+    return false;
   }
   await electSolePrimaryMapping(db, animeId, "kitsu");
+  return true;
+}
+
+/**
+ * The record an earlier cross-reference already identified. Looking it up by ID
+ * is exact and spares the title searches; null falls back to matching.
+ */
+async function fetchStoredKitsuMatch(
+  animeId: number,
+  hints: MatchHints,
+): Promise<KitsuSearchNode | null> {
+  const [stored] = await db
+    .select({ providerId: animeMappings.providerId })
+    .from(animeMappings)
+    .where(
+      and(
+        eq(animeMappings.animeId, animeId),
+        eq(animeMappings.provider, "kitsu"),
+        ne(animeMappings.source, "fuzzy"),
+      ),
+    )
+    .limit(1);
+  if (!stored) return null;
+  const node = await fetchKitsuAnime(stored.providerId);
+  return node && !contradictsCrossReferences(node, hints) ? node : null;
 }
 
 export async function syncKitsuFromAnilist(
@@ -204,12 +273,14 @@ export async function syncKitsuFromAnilist(
     throw new Error(`AniList ID ${anilistId} not found in DB — sync AniList first`);
   }
 
-  const kitsuNode = await findKitsuMatch(hints);
+  const stored = await fetchStoredKitsuMatch(existingAnilist.animeId, hints);
+  const kitsuNode = stored ?? (await findKitsuMatch(hints));
   if (!kitsuNode) return { matched: false };
 
-  // Either published cross-reference proves identity, so a MAL-only reference
+  // A stored cross-reference or either published one proves identity, so a MAL-only reference
   // earns full `api` provenance rather than being recorded as a fuzzy guess.
-  const isAuthoritative = isAuthoritativeMatch(kitsuNode, { ...hints, anilistId });
+  const isAuthoritative =
+    stored !== null || isAuthoritativeMatch(kitsuNode, { ...hints, anilistId });
   const provenance = kitsuMappingProvenance(isAuthoritative);
 
   const allMappedEpisodes = await fetchKitsuEpisodeData(kitsuNode.id);
@@ -217,12 +288,13 @@ export async function syncKitsuFromAnilist(
   const mappedEpisodes = limitKitsuEpisodesToCanonicalCount(allMappedEpisodes, hints.episodeCount);
 
   const kitsuData = mapKitsuAnime(kitsuNode);
-  await insertKitsuMapping(
+  const recorded = await insertKitsuMapping(
     existingAnilist.animeId,
     kitsuData,
     isAuthoritative,
     kitsuEpisodeProviderIds,
   );
+  if (!recorded) return { matched: false };
 
   const episodeCount = await syncKitsuEpisodes(
     existingAnilist.animeId,
@@ -295,7 +367,12 @@ export async function syncKitsuEpisodes(
           titleEnglish: sql`coalesce(episodes.title_english, excluded.title_english)`,
           synopsis: sql`coalesce(episodes.synopsis, excluded.synopsis)`,
           airDate: sql`coalesce(episodes.air_date, excluded.air_date)`,
-          thumbnail: sql`coalesce(episodes.thumbnail, excluded.thumbnail)`,
+          // Kitsu may replace its own stills, whose URLs change on re-upload.
+          thumbnail: sql`case
+            when episodes.thumbnail like 'https://media.kitsu.app/%'
+              then coalesce(excluded.thumbnail, episodes.thumbnail)
+            else coalesce(episodes.thumbnail, excluded.thumbnail)
+          end`,
           // Earlier syncs stored Kitsu's seconds as minutes; a stored value far
           // above Kitsu's own minute figure can only be that mistake.
           lengthMinutes: sql`case
@@ -333,12 +410,14 @@ export async function syncKitsuEpisodes(
 
   for (let i = 0; i < mappingRows.length; i += EPISODE_CHUNK) {
     const batch = mappingRows.slice(i, i + EPISODE_CHUNK);
-    const written = await db
+    await db
       .insert(episodeMappings)
       .values(batch)
       .onConflictDoUpdate({
         target: [episodeMappings.provider, episodeMappings.providerId],
         set: {
+          // The anime-level identity is exclusive, so a link held elsewhere is stale.
+          episodeId: sql`excluded.episode_id`,
           providerSlug: sql`coalesce(excluded.provider_slug, ${episodeMappings.providerSlug})`,
           providerUrl: sql`coalesce(excluded.provider_url, ${episodeMappings.providerUrl})`,
           providerEpisodeNumber: sql`excluded.provider_episode_number`,
@@ -354,13 +433,8 @@ export async function syncKitsuEpisodes(
           end`,
           updatedAt: new Date(),
         },
-        setWhere: sql`${episodeMappings.episodeId} = excluded.episode_id`,
-      })
-      .returning({ id: episodeMappings.id });
-
-    if (written.length !== batch.length) {
-      throw new Error("One or more Kitsu episode mappings belong to another episode");
-    }
+        setWhere: sql`${episodeMappings.source} <> 'manual' or ${episodeMappings.episodeId} = excluded.episode_id`,
+      });
   }
 
   return mapped.length;

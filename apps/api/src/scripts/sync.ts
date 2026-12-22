@@ -3,6 +3,8 @@ import { closeDb, db, type SyncLease, tryAcquireSyncLease } from "@anicore/db";
 import { anime, animeMappings, syncStageState } from "@anicore/db/schema";
 import { upsertAnimeFromProvider } from "@anicore/providers";
 import { fetchAnilistAnime } from "@anicore/providers/anilist/sync";
+import { syncAniZip } from "@anicore/providers/anizip/sync";
+import { fillEpisodeStills } from "@anicore/providers/episode-stills";
 import {
   enrichEpisodeTitlesForAnime,
   previewEpisodeTitleEnrichment,
@@ -180,6 +182,7 @@ function getDryRunEpisodeRows(
       titleRomaji: episode.titleRomaji ?? null,
       synopsis: episode.description ?? null,
       airDate: episode.airDate ?? null,
+      thumbnail: episode.thumbnail ?? null,
       seasonNumber: null,
     }));
 
@@ -629,8 +632,26 @@ async function processFetchedAnime(
     force,
   );
 
+  bar.setStage("anizip");
+  monitor?.stage("anizip", index, id);
+  await runSyncStage(id, "anizip", ttl, () => syncAniZip(result.animeId, String(id)), force).catch(
+    (err) => {
+      if (controls?.stopped) throw err;
+      const message = `AniZip: ${err instanceof Error ? err.message : String(err)}`;
+      log.warn(`ID ${id}: ${message}`);
+      monitor?.event("warn", message, { anilistId: id, stage: "anizip" });
+    },
+  );
+
   monitor?.stage("provider-plugins", index, id);
-  await engine.syncPlugins(id, anilistData, bar);
+  // One provider's failure must not cost the anime every later stage.
+  let pluginError: unknown = null;
+  try {
+    await engine.syncPlugins(id, anilistData, bar);
+  } catch (error) {
+    if (controls?.stopped) throw error;
+    pluginError = error;
+  }
 
   bar.setStage("episode-titles");
   monitor?.stage("episode-titles", index, id);
@@ -665,6 +686,9 @@ async function processFetchedAnime(
     log.warn(`Optional language provider for ID ${id}: ${warning}`);
     monitor?.event("warn", warning, { anilistId: id, stage: "language-sync" });
   }
+  await fillEpisodeStills(result.animeId, anilistData);
+
+  if (pluginError) throw pluginError;
   if (languageSync.errors.length)
     throw new Error(`Language sync failed: ${languageSync.errors.join("; ")}`);
 
@@ -701,9 +725,11 @@ async function main(): Promise<void> {
   const ids = await loadSelectedIds();
   log.info(`Loaded ${ids.length.toLocaleString()} AniList IDs`);
 
-  let progress = CUSTOM_SELECTION
-    ? { version: 1, lastIndex: 0, stats: { created: 0, updated: 0, failed: 0 } }
-    : await loadProgress();
+  // An explicit start ignores the checkpoint, so a damaged one cannot block it.
+  let progress =
+    CUSTOM_SELECTION || FROM_ID !== undefined || FROM_INDEX !== undefined
+      ? { version: 1, lastIndex: 0, stats: { created: 0, updated: 0, failed: 0 } }
+      : await loadProgress();
   let startIndex = Math.min(progress.lastIndex, ids.length);
 
   if (FROM_ID !== undefined) {
@@ -875,6 +901,7 @@ async function main(): Promise<void> {
           const required = [
             "anilist-fetch",
             "anime-upsert",
+            "anizip",
             "episode-titles",
             ...engine.activePluginsFor(id).map((plugin) => `provider:${plugin.name}`),
             ...Object.keys(LANGUAGE_SYNC_PROVIDERS).map((name) => `language:${name}`),

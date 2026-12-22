@@ -76,6 +76,9 @@ const PROVIDER_LABELS: Record<string, string> = {
   animeplanet: "Anime-Planet",
   animeschedule: "AnimeSchedule",
   crunchyroll: "Crunchyroll",
+  anidb: "AniDB",
+  livechart: "LiveChart",
+  imdb: "IMDb",
   other: "Other",
 };
 

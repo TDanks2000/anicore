@@ -29,6 +29,11 @@ mock.module("@anicore/providers/anilist/sync", () => ({
     return { ...(await upsertAnimeFromProvider(data)), data };
   },
 }));
+mock.module("@anicore/providers/anizip/sync", () => ({
+  syncAniZip: async () => {
+    throw new Error("AniZip: 503");
+  },
+}));
 mock.module("@anicore/providers/lib/cache", () => ({
   ...realCache,
   appendAnilistId: (id: number) => queuedIds.push(id),

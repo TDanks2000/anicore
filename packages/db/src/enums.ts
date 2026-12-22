@@ -25,6 +25,9 @@ export const providers = [
   "animeplanet",
   "animeschedule",
   "crunchyroll",
+  "anidb",
+  "livechart",
+  "imdb",
   "other",
 ] as const;
 export type Provider = (typeof providers)[number];

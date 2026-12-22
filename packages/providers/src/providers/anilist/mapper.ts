@@ -1,5 +1,5 @@
 import type { AniListOperations } from "@api-wrappers/anilist-wrapper";
-import type { ProviderAnimeData } from "../types";
+import type { ProviderAnimeData, ProviderEpisodeStill } from "../types";
 
 // ReturnType selects the last (selected-query) overload, not our default query.
 type AnilistMedia = NonNullable<AniListOperations.GetAnimeByIdQuery["Media"]>;
@@ -38,6 +38,28 @@ function dedupeStudios(
   }
 
   return [...byName.values()];
+}
+
+interface AnilistStreamingEpisode {
+  title: string | null;
+  thumbnail: string | null;
+}
+
+/** AniList numbers streaming episodes only inside their title: "Episode 2 - Stray Dog Strut". */
+export function mapEpisodeStills(
+  streamingEpisodes: Array<AnilistStreamingEpisode | null> | null | undefined,
+): ProviderEpisodeStill[] {
+  const stills: ProviderEpisodeStill[] = [];
+  for (const entry of streamingEpisodes ?? []) {
+    const match = /^Episode (\d+)(?:\s*[-:]\s*(.+))?$/.exec(entry?.title?.trim() ?? "");
+    if (!match || !entry?.thumbnail?.startsWith("https://")) continue;
+    stills.push({
+      number: Number(match[1]),
+      title: match[2]?.trim() || null,
+      thumbnail: entry.thumbnail,
+    });
+  }
+  return stills;
 }
 
 export function mapAnilistAnime(media: AnilistMedia): ProviderAnimeData {
@@ -132,6 +154,6 @@ export function mapAnilistAnime(media: AnilistMedia): ProviderAnimeData {
     tags,
     externalLinks,
     authoritativeMappings,
-    // relations require a separate getRelations() call; handled in sync.ts.
+    // Relations and episode stills need a second query; handled in sync.ts.
   };
 }

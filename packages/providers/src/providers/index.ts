@@ -318,7 +318,9 @@ async function upsertRelatedData(animeId: number, data: ProviderAnimeData, tx: T
 
 async function syncCrossMappingsIfPresent(animeId: number, data: ProviderAnimeData): Promise<void> {
   if (data.authoritativeMappings?.length) {
-    await syncAuthoritativeCrossMappings(animeId, data.authoritativeMappings);
+    await syncAuthoritativeCrossMappings(animeId, data.authoritativeMappings, {
+      ownsIdentities: true,
+    });
   }
 }
 

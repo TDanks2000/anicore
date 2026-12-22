@@ -3,6 +3,7 @@ import { fetchProviderFreshness, type ProviderFreshness } from "@/lib/anime-api"
 
 const labels: Record<string, string> = {
   "anilist-fetch": "AniList metadata",
+  anizip: "Episode data and IDs",
   "provider:kitsu": "Kitsu metadata",
   "episode-titles": "Episode titles",
   "language:original-audio": "Original audio",

@@ -60,7 +60,7 @@ AniCore is a Bun workspace driven by Turborepo:
 
 Inside the API, each module under `src/modules` has routes (validation and HTTP shape only) and a service (queries, transactions and business rules). Services throw `HttpError` for client errors; the global error handler turns those into responses and classifies database constraint violations by their SQLite result code.
 
-The sync pulls every AniList ID, upserts the anime, then runs provider plugins (Kitsu matching, episode title enrichment from TheTVDB/TMDB, and dub/sub status) for it. A database lease in `sync_runs` ensures only one sync process runs at a time; provider upserts are safe to run concurrently with API imports.
+The sync pulls every AniList ID, upserts the anime, then runs each provider for it: AniZip (cross-provider IDs, TVDB episode links and episode metadata, no key needed), Kitsu matching, optional TheTVDB/TMDB enrichment when their API keys are set, and dub/sub status. A failing provider is retried on a later run and does not hold back the others. A database lease in `sync_runs` ensures only one sync process runs at a time; provider upserts are safe to run concurrently with API imports.
 
 ## API
 
@@ -98,7 +98,7 @@ GET requests never change data or call external providers. Missing records retur
 - A provider ID belongs to at most one anime (and one episode).
 - Each anime has at most one primary mapping per provider. A provider's first mapping is primary by default; adding another requires the existing primary to stay, or the new one to be marked primary, which demotes the old one. A primary cannot be cleared or deleted while others exist.
 - Episode mappings for a provider require an anime-level mapping for that provider, and an anime-level mapping cannot be deleted while episode mappings depend on it.
-- Season mappings explicitly group separate AniList anime entries under a provider's series ID and numbered season. Use `partNumber: 1`, `2`, etc. for split cours; season 0 is available for specials. Each provider/series/season/part has one anime owner. These mappings are curated, not inferred from airing quarters or sequel relations, and do not alter episode numbering. For example, post two mappings with the same TMDB series ID and `seasonNumber: 3`, but different anime IDs and part numbers, then look them up with `/mappings/season/tmdb/<seriesId>?seasonNumber=3`.
+- Season mappings explicitly group separate AniList anime entries under a provider's series ID and numbered season. Use `partNumber: 1`, `2`, etc. for split cours; season 0 is available for specials. Each provider/series/season/part has one anime owner. The sync fills TheTVDB seasons automatically from verified episode links, ordering parts by their first episode, and never changes parts you add yourself. Season mappings do not alter episode numbering. For example, post two mappings with the same TMDB series ID and `seasonNumber: 3`, but different anime IDs and part numbers, then look them up with `/mappings/season/tmdb/<seriesId>?seasonNumber=3`.
 - The web monitor remembers its code as AES-GCM ciphertext in local storage, with a non-exportable key in IndexedDB. Clear the code field to forget it. This requires HTTPS or localhost and browser storage; otherwise the code stays in memory. Browser encryption protects stored plaintext, but scripts running on the same origin can still use the key.
 
 ### Authentication
@@ -248,7 +248,7 @@ Parallel mode batches external fetches, waits out the equivalent AniList request
 
 Language refreshes use five sources independently: Crunchyroll's per-episode audio and subtitle tracks, AnimeSchedule's English audio/subtitle tracks, AniList voice cast, MAL voice cast through Jikan, and explicit Kitsu streaming-link language metadata. Importing an anime refreshes its language evidence immediately, and normal scheduled syncs refresh it again. Jikan's upstream outages are reported as warnings while the other providers continue; repeated failures open a short cooldown. Cached MAL cast data is valid for 24 hours.
 
-Identity must be proven before attaching languages. AnimeSchedule searches by published AniList ID and verifies cross-reference hosts and IDs. Voice cast and streaming metadata require one authoritative mapping at confidence 100; fuzzy mappings cannot supply language evidence. Conflicting identities are reported and their automatic evidence is withdrawn. Successful provider snapshots replace that provider's previous evidence transactionally, including retired URLs; failed requests preserve the last successful snapshot. Manual overrides are preserved.
+Identity must be proven before attaching languages. AnimeSchedule is looked up by AniList ID; an entry that publishes a different AniList link is refused, and a missing link proves nothing either way. Voice cast and streaming metadata require one authoritative mapping at confidence 100; fuzzy mappings cannot supply language evidence. Conflicting identities are reported and their automatic evidence is withdrawn. Successful provider snapshots replace that provider's previous evidence transactionally, including retired URLs; failed requests preserve the last successful snapshot. Manual overrides are preserved.
 
 `confirmed` establishes language-track existence, not complete episode coverage. AnimeSchedule's missing premiere date does not mean there is no dub: its documented release-time markers also identify tracks. Empty schedules and missing cast credits remain unknown. Cast credits and Kitsu catalogue metadata produce `likely` evidence at confidence 75; direct schedule track evidence scores 90 and Crunchyroll's own track listing 95. These scores are evidence weights, not measured probabilities. Streaming catalogue evidence describes historical language existence, not current licensing or availability in a particular country.
 
@@ -287,7 +287,17 @@ Provider semantics: [Crunchyroll](https://www.crunchyroll.com) public catalogue 
 
 ### Cross-provider matching
 
-Provider matching prefers published cross-references over fuzzy matching, and leaves near-tied candidates unmatched. Kitsu exposes both AniList and MyAnimeList cross-references on the payload the search already returns, and either one proves identity, so a record Kitsu links only to MyAnimeList is still recorded with `api` provenance rather than as a guess. AnimeSchedule entries carry Kitsu and MyAnimeList links too; those are only trusted after the entry's own AniList link has been confirmed to resolve to the same anime.
+Provider matching prefers published cross-references over fuzzy matching, and leaves near-tied candidates unmatched. Kitsu exposes both AniList and MyAnimeList cross-references on the payload the search already returns, and either one proves identity, so a record Kitsu links only to MyAnimeList is still recorded with `api` provenance rather than as a guess. Once a cross-reference has established a Kitsu ID, later syncs look that record up directly.
+
+### Episode metadata
+
+Episode titles, synopses, air dates, lengths and stills come from AniZip (TheTVDB and AniDB data), Kitsu, Crunchyroll and AniList. `thumbnail` holds the provider's image URL; AniCore does not download the files. Each source fills only what is missing, except that a provider may replace its own still. An episode no source has an image for keeps a null `thumbnail`.
+
+AniZip's TVDB links are checked before use, because it pins some movies and OVAs to the parent show's first episodes. A link is accepted when TheTVDB's and AniDB's independent air dates agree, or when the surrounding run of episodes supports it. Otherwise the episode takes the one TVDB episode aired that day, or none. Episode data is skipped entirely when AniZip's numbering does not fit AniList's.
+
+Automatic mappings correct themselves when a provider changes an ID. Mappings with `source: manual` are never replaced.
+
+### Fuzzy matching
 
 Fuzzy matching is the last resort. It weighs title agreement against premiere date, season, episode count and catalogue type:
 

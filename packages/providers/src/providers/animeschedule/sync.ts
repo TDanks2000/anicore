@@ -8,7 +8,6 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { log } from "../../lib/logger";
 import { waitForProvider } from "../../lib/provider-wait";
 import { syncAuthoritativeCrossMappings } from "../authoritative-cross-mappings";
-import { titleSimilarity } from "../title-similarity";
 import type { ProviderAuthoritativeMapping } from "../types";
 import {
   type AnimeScheduleEntry,
@@ -18,7 +17,6 @@ import {
   parseKitsuReference,
   parseMalId,
   searchByAnilistId,
-  searchByTitle,
   validScheduleDate,
 } from "./client";
 import { assertAnimeScheduleRouteCompatible, assertSingleAnimeScheduleIdentity } from "./identity";
@@ -40,11 +38,13 @@ export const sleep = (ms: number) => waitForProvider(ms);
 const RATE_MS = 250;
 const SOURCE_PREFIX = "https://animeschedule.net/anime/";
 
-export function isAnimeScheduleEntryForAnilist(
-  entry: AnimeScheduleEntry | null,
-  anilistId: string,
-): boolean {
-  return Boolean(entry?.websites && parseAnilistId(entry.websites.aniList) === anilistId);
+/**
+ * AnimeSchedule usually omits its AniList link from entries, so a missing link
+ * says nothing; only a published link to another anime disproves an entry.
+ */
+export function contradictsAnilistId(entry: AnimeScheduleEntry, anilistId: string): boolean {
+  const published = parseAnilistId(entry.websites?.aniList);
+  return published !== null && published !== anilistId;
 }
 
 export function animeScheduleCrossMappings(entry: AnimeScheduleEntry): {
@@ -119,13 +119,14 @@ export function animeScheduleDubEvidenceAction(
   return animeScheduleTrackEvidence(entry, "audio").exists ? "available" : "clear";
 }
 
+/** The one entry among those AnimeSchedule returned for an AniList ID. */
 export function selectVerifiedAnimeScheduleEntry(
   entries: AnimeScheduleEntry[],
   anilistId: string,
 ): AnimeScheduleEntry | null {
   const matches = new Map(
     entries
-      .filter((entry) => isAnimeScheduleEntryForAnilist(entry, anilistId))
+      .filter((entry) => !contradictsAnilistId(entry, anilistId))
       .map((entry) => [entry.route, entry]),
   );
   if (matches.size > 1)
@@ -138,45 +139,6 @@ export function selectVerifiedAnimeScheduleEntry(
 interface SyncOptions {
   animeId: number;
   anilistId: string;
-  slug: string | null;
-  titleRomaji: string;
-  titleEnglish: string | null;
-}
-
-async function findEntry(opts: SyncOptions): Promise<AnimeScheduleEntry | null> {
-  // Published IDs avoid title, transliteration, and sequel search ambiguities.
-  await sleep(RATE_MS);
-  const direct = selectVerifiedAnimeScheduleEntry(
-    await searchByAnilistId(opts.anilistId),
-    opts.anilistId,
-  );
-  if (direct) return direct;
-  const checkedRoutes = new Set<string>();
-  if (opts.slug) {
-    await sleep(RATE_MS);
-    const entry = await fetchByRoute(opts.slug);
-    checkedRoutes.add(opts.slug);
-    if (isAnimeScheduleEntryForAnilist(entry, opts.anilistId)) return entry;
-  }
-  for (const title of new Set(
-    [opts.titleRomaji, opts.titleEnglish].filter((title): title is string => Boolean(title)),
-  )) {
-    await sleep(RATE_MS);
-    const results = await searchByTitle(title);
-    const linked = selectVerifiedAnimeScheduleEntry(results, opts.anilistId);
-    if (linked) return linked;
-    const ranked = results.sort(
-      (a, b) => titleSimilarity(b.title, title) - titleSimilarity(a.title, title),
-    );
-    for (const result of ranked) {
-      if (checkedRoutes.has(result.route)) continue;
-      checkedRoutes.add(result.route);
-      await sleep(RATE_MS);
-      const full = await fetchByRoute(result.route);
-      if (isAnimeScheduleEntryForAnilist(full, opts.anilistId)) return full;
-    }
-  }
-  return null;
 }
 
 async function storeRoute(animeId: number, route: string): Promise<void> {
@@ -225,7 +187,7 @@ async function clearSnapshot(animeId: number): Promise<void> {
   });
 }
 
-async function loadVerifiedCachedEntry(opts: SyncOptions): Promise<AnimeScheduleEntry | null> {
+async function resolveEntry(opts: SyncOptions): Promise<AnimeScheduleEntry | null> {
   const mappings = await db
     .select()
     .from(animeMappings)
@@ -239,11 +201,19 @@ async function loadVerifiedCachedEntry(opts: SyncOptions): Promise<AnimeSchedule
     await clearSnapshot(opts.animeId);
     throw error;
   }
-  if (!identity) return null;
-  await sleep(RATE_MS);
   // Outages throw: never interpret a server failure as identity withdrawal.
-  const entry = await fetchByRoute(identity.providerId);
-  if (isAnimeScheduleEntryForAnilist(entry, opts.anilistId)) return entry;
+  await sleep(RATE_MS);
+  const listed = selectVerifiedAnimeScheduleEntry(
+    await searchByAnilistId(opts.anilistId),
+    opts.anilistId,
+  );
+  if (!identity || listed?.route === identity.providerId) return listed;
+  if (!listed) {
+    // An empty lookup alone does not disprove an identity verified earlier.
+    await sleep(RATE_MS);
+    const stored = await fetchByRoute(identity.providerId);
+    if (stored && !contradictsAnilistId(stored, opts.anilistId)) return stored;
+  }
   if (["manual", "import", "system"].includes(identity.source)) {
     await clearSnapshot(opts.animeId);
     throw new Error(
@@ -253,7 +223,7 @@ async function loadVerifiedCachedEntry(opts: SyncOptions): Promise<AnimeSchedule
   // A disproved automatic identity cannot keep supplying language evidence.
   await clearSnapshot(opts.animeId);
   await db.delete(animeMappings).where(eq(animeMappings.id, mappings[0]!.id));
-  return null;
+  return listed;
 }
 
 async function persistCrossMappings(animeId: number, entry: AnimeScheduleEntry): Promise<void> {
@@ -274,13 +244,11 @@ async function persistCrossMappings(animeId: number, entry: AnimeScheduleEntry):
 
 /** Refreshes BOTH English audio and subtitles from the same verified identity. */
 export async function syncDubStatus(opts: SyncOptions): Promise<DubSyncResult> {
-  const entry = (await loadVerifiedCachedEntry(opts)) ?? (await findEntry(opts));
+  const entry = await resolveEntry(opts);
   if (!entry) {
     await clearSnapshot(opts.animeId);
     return { status: "unmatched" };
   }
-  if (!isAnimeScheduleEntryForAnilist(entry, opts.anilistId))
-    throw new Error(`AnimeSchedule route ${entry.route} does not match AniList ${opts.anilistId}`);
   // An explicit sibling MAL conflict invalidates this identity for language evidence too.
   const mal = await db
     .select()

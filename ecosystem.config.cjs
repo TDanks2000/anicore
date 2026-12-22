@@ -12,9 +12,9 @@ module.exports = {
       exec_mode: "fork",
       watch: false,
       autorestart: true,
-      restart_delay: 3000,
-      min_uptime: "10s",
-      max_restarts: 10,
+      // Back off after repeated crashes, but never give up: nobody is watching.
+      exp_backoff_restart_delay: 1000,
+      max_restarts: Number.MAX_SAFE_INTEGER,
       // Sync children have up to five seconds to stop before the database closes.
       kill_timeout: 10000,
       time: true,
@@ -30,9 +30,9 @@ module.exports = {
       exec_mode: "fork",
       watch: false,
       autorestart: true,
-      restart_delay: 3000,
-      min_uptime: "10s",
-      max_restarts: 10,
+      // Back off after repeated crashes, but never give up: nobody is watching.
+      exp_backoff_restart_delay: 1000,
+      max_restarts: Number.MAX_SAFE_INTEGER,
       time: true,
       env: {
         NODE_ENV: "production",

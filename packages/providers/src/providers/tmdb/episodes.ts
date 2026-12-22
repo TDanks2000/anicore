@@ -84,6 +84,9 @@ function titledEpisodesForSeason(showId: number, seasonNumber: number, season: S
         title: episode.name.trim(),
         description: episode.overview ?? null,
         airDate: episode.air_date ?? null,
+        thumbnail: episode.still_path
+          ? `https://image.tmdb.org/t/p/original${episode.still_path}`
+          : null,
         providerUrl: `https://www.themoviedb.org/tv/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
       })),
   );

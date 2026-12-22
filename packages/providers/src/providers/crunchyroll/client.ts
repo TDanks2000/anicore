@@ -1,5 +1,6 @@
-import { formatHttpError } from "../../lib/http";
+import { formatHttpError, isCloudflareChallenge } from "../../lib/http";
 import { waitForProvider } from "../../lib/provider-wait";
+import { cleanSynopsis } from "../episode-fields";
 
 const BASE = "https://www.crunchyroll.com";
 // The public web client's anonymous grant: catalogue metadata only, no account.
@@ -40,6 +41,9 @@ export interface CrunchyrollEpisode {
   /** UTC calendar date of the original broadcast, when Crunchyroll records one. */
   airDate: string | null;
   durationMs: number | null;
+  description: string | null;
+  /** Largest still Crunchyroll publishes for the episode. */
+  thumbnail: string | null;
   audioLocales: string[];
   subtitleLocales: string[];
 }
@@ -67,32 +71,7 @@ function assertAccessAvailable(): void {
 }
 
 async function assertNotChallenged(response: Response): Promise<void> {
-  let challenged = response.headers.get("cf-mitigated")?.toLowerCase() === "challenge";
-  if (!challenged && response.headers.get("content-type")?.includes("text/html")) {
-    // Read only a bounded prefix for older challenge responses without cf-mitigated.
-    const reader = response.clone().body?.getReader();
-    if (reader) {
-      let prefix = "";
-      let bytes = 0;
-      const decoder = new TextDecoder();
-      try {
-        while (bytes < 8192) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          const chunk = value.subarray(0, 8192 - bytes);
-          bytes += chunk.length;
-          prefix += decoder.decode(chunk, { stream: true });
-        }
-      } finally {
-        void reader.cancel().catch(() => {});
-      }
-      challenged =
-        /<title>\s*Just a moment\.\.\.<\/title>|\/cdn-cgi\/challenge-platform|challenges\.cloudflare\.com/i.test(
-          prefix,
-        );
-    }
-  }
-  if (!challenged) return;
+  if (!(await isCloudflareChallenge(response))) return;
   blockedUntil = Date.now() + CHALLENGE_COOLDOWN_MS;
   token = null;
   void response.body?.cancel().catch(() => {});
@@ -200,6 +179,22 @@ function locales(...values: unknown[]): string[] {
   return [...result];
 }
 
+/** `images.thumbnail` is a list of size variants per still; the widest one wins. */
+function largestThumbnail(images: unknown): string | null {
+  if (!images || typeof images !== "object") return null;
+  const { thumbnail } = images as { thumbnail?: unknown };
+  if (!Array.isArray(thumbnail)) return null;
+  let best: { width: number; source: string } | null = null;
+  for (const variant of thumbnail.flat()) {
+    if (!variant || typeof variant !== "object") continue;
+    const { width, source } = variant as { width?: unknown; source?: unknown };
+    if (typeof width !== "number" || typeof source !== "string" || !/^https:\/\//.test(source))
+      continue;
+    if (!best || width > best.width) best = { width, source };
+  }
+  return best?.source ?? null;
+}
+
 function dataArray(body: unknown): unknown[] {
   const data = record(body).data;
   if (!Array.isArray(data)) throw new Error("Invalid Crunchyroll payload data");
@@ -256,6 +251,8 @@ export function parseEpisode(value: unknown): CrunchyrollEpisode {
     title: optionalString(item.title),
     airDate: air && /^\d{4}-\d{2}-\d{2}T/.test(air) ? air.slice(0, 10) : null,
     durationMs: typeof duration === "number" && duration > 0 ? duration : null,
+    description: cleanSynopsis(optionalString(item.description)),
+    thumbnail: largestThumbnail(item.images),
     audioLocales: locales(
       item.audio_locale,
       versions.map((version) => version.audio_locale),

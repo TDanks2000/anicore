@@ -27,6 +27,8 @@
             "title": "Asteroid Blues",
             "airDate": "1998-10-23",
             "durationMs": 1480064,
+            "description": "Spike and Jet head to Tijuana.",
+            "thumbnail": "https://imgsrv.crunchyroll.com/bebop-1.jpg",
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -39,6 +41,8 @@
             "title": "Stray Dog Strut",
             "airDate": "1998-04-03",
             "durationMs": 1333084,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -51,6 +55,8 @@
             "title": "Honky Tonk Women",
             "airDate": "1998-04-10",
             "durationMs": 1477603,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -63,6 +69,8 @@
             "title": "Gateway Shuffle",
             "airDate": "1998-11-13",
             "durationMs": 1476686,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -75,6 +83,8 @@
             "title": "Ballad of Fallen Angels",
             "airDate": "1998-11-20",
             "durationMs": 1439273,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -87,6 +97,8 @@
             "title": "Sympathy for the Devil",
             "airDate": "1998-11-27",
             "durationMs": 1476560,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -99,6 +111,8 @@
             "title": "Heavy Metal Queen",
             "airDate": "1998-04-17",
             "durationMs": 1476852,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -111,6 +125,8 @@
             "title": "Waltz for Venus",
             "airDate": "1998-04-24",
             "durationMs": 1470888,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -123,6 +139,8 @@
             "title": "Jamming with Edward",
             "airDate": "1998-05-01",
             "durationMs": 1470221,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -135,6 +153,8 @@
             "title": "Ganymede Elegy",
             "airDate": "1998-05-08",
             "durationMs": 1478062,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -147,6 +167,8 @@
             "title": "Toys in the Attic",
             "airDate": "1998-05-15",
             "durationMs": 1476686,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -159,6 +181,8 @@
             "title": "Jupiter Jazz (part 1)",
             "airDate": "1998-05-22",
             "durationMs": 1476769,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -171,6 +195,8 @@
             "title": "Jupiter Jazz (part 2)",
             "airDate": "1998-05-29",
             "durationMs": 1478229,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -183,6 +209,8 @@
             "title": "Bohemian Rhapsody",
             "airDate": "1998-06-05",
             "durationMs": 1476727,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -195,6 +223,8 @@
             "title": "My Funny Valentine",
             "airDate": "1998-06-12",
             "durationMs": 1476644,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -207,6 +237,8 @@
             "title": "Black Dog Serenade",
             "airDate": "1999-02-12",
             "durationMs": 1477019,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -219,6 +251,8 @@
             "title": "Mushroom Samba",
             "airDate": "1999-02-19",
             "durationMs": 1455039,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -231,6 +265,8 @@
             "title": "Speak Like a Child",
             "airDate": "1998-06-19",
             "durationMs": 1476811,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -243,6 +279,8 @@
             "title": "Wild Horses",
             "airDate": "1999-03-05",
             "durationMs": 1465341,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -255,6 +293,8 @@
             "title": "Pierrot Le Fou",
             "airDate": "1999-03-12",
             "durationMs": 1474934,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -267,6 +307,8 @@
             "title": "Boogie Woogie Feng Shui",
             "airDate": "1999-03-19",
             "durationMs": 1476769,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -279,6 +321,8 @@
             "title": "Cowboy Funk",
             "airDate": "1999-03-26",
             "durationMs": 1476936,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -291,6 +335,8 @@
             "title": "Brain Scratch",
             "airDate": "1999-04-02",
             "durationMs": 1475059,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -303,6 +349,8 @@
             "title": "Hard Luck Woman",
             "airDate": "1999-04-09",
             "durationMs": 1474433,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -315,6 +363,8 @@
             "title": "The Real Folk Blues (part 1)",
             "airDate": "1999-04-16",
             "durationMs": 1477561,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           },
@@ -327,6 +377,8 @@
             "title": "The Real Folk Blues (part 2)",
             "airDate": "1999-04-23",
             "durationMs": 1446322,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US"],
             "subtitleLocales": ["en-US"]
           }
@@ -362,6 +414,8 @@
             "title": "PV",
             "airDate": "2013-04-17",
             "durationMs": 72260,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP"],
             "subtitleLocales": []
           },
@@ -374,6 +428,8 @@
             "title": "To You, 2,000 Years in the Future -The Fall of Zhiganshina (1)",
             "airDate": "2013-04-06",
             "durationMs": 1450132,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -386,6 +442,8 @@
             "title": "That Day - The Fall of Zhiganshina (2)",
             "airDate": "2013-04-13",
             "durationMs": 1450132,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -398,6 +456,8 @@
             "title": "A Dim Light in the Darkness of Despair - Humanity Rises Again (1)",
             "airDate": "2013-04-20",
             "durationMs": 1450132,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -410,6 +470,8 @@
             "title": "Night of the Graduation Ceremony - Humanity Rises Again (2)",
             "airDate": "2013-04-27",
             "durationMs": 1450132,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -422,6 +484,8 @@
             "title": "First Battle - Battle of Trost (1)",
             "airDate": "2013-05-04",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -434,6 +498,8 @@
             "title": "The World the Girl Saw - Battle for Trost (2)",
             "airDate": "2013-05-11",
             "durationMs": 1447160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -446,6 +512,8 @@
             "title": "The Small Blade - The Battle for Trost (3)",
             "airDate": "2013-05-18",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -458,6 +526,8 @@
             "title": "Hearing the Heartbeat - The Battle for Trost (4)",
             "airDate": "2013-05-25",
             "durationMs": 1447160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -470,6 +540,8 @@
             "title": "Where the Left Arm Went  - The Battle for Trost (5)",
             "airDate": "2013-06-01",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -482,6 +554,8 @@
             "title": "Response - The Battle for Trost (6)",
             "airDate": "2013-06-08",
             "durationMs": 1447160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -494,6 +568,8 @@
             "title": "Icon - The Battle for Trost (7)",
             "airDate": "2013-06-15",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -506,6 +582,8 @@
             "title": "Wound - The Battle for Trost (8)",
             "airDate": "2013-06-22",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -518,6 +596,8 @@
             "title": "Primal Desires - The Battle for Trost (9)",
             "airDate": "2013-06-29",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -530,6 +610,8 @@
             "title": "Since That Day",
             "airDate": "2013-07-06",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -542,6 +624,8 @@
             "title": "Still Can't See - Night Before the Counteroffensive (1)",
             "airDate": "2013-07-13",
             "durationMs": 1447160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -554,6 +638,8 @@
             "title": "Special Ops Squad - Night Before the Counteroffensive (2)",
             "airDate": "2013-07-20",
             "durationMs": 1447091,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -566,6 +652,8 @@
             "title": "What Should Be Done - Night Before the Counteroffensive (3)",
             "airDate": "2013-07-27",
             "durationMs": 1447160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -578,6 +666,8 @@
             "title": "Female Titan - 57th Expedition Beyond the Walls (1)",
             "airDate": "2013-08-03",
             "durationMs": 1447176,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -590,6 +680,8 @@
             "title": "Forest of Giant Trees - 57th Expedition Beyond the Walls (2)",
             "airDate": "2013-08-10",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -602,6 +694,8 @@
             "title": "Bite - 57th Expedition Beyond the Walls (3)",
             "airDate": "2013-08-17",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -614,6 +708,8 @@
             "title": "Erwin Smith - 57th Expedition Beyond the Walls (4)",
             "airDate": "2013-08-24",
             "durationMs": 1447160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -626,6 +722,8 @@
             "title": "Crushing Blow - 57th Expedition Beyond the Walls (5)",
             "airDate": "2013-08-31",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -638,6 +736,8 @@
             "title": "The Defeated - 57th Expedition Beyond the Walls (6)",
             "airDate": "2013-09-07",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -650,6 +750,8 @@
             "title": "Smile - Raid on Stohess District (1)",
             "airDate": "2013-09-14",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -662,6 +764,8 @@
             "title": "Mercy - Raid on Stohess District (2)",
             "airDate": "2013-09-21",
             "durationMs": 1447113,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           },
@@ -674,6 +778,8 @@
             "title": "The Wall - Raid on Stohess District (3)",
             "airDate": "2013-09-28",
             "durationMs": 1432160,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419"],
             "subtitleLocales": ["en-US", "es-419", "pt-BR"]
           }
@@ -699,6 +805,8 @@
             "title": "Beast Titan",
             "airDate": "2017-04-01",
             "durationMs": 1450141,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -722,6 +830,8 @@
             "title": "I'm Home",
             "airDate": "2017-04-08",
             "durationMs": 1450227,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -745,6 +855,8 @@
             "title": "Southwestward",
             "airDate": "2017-04-15",
             "durationMs": 1450184,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -768,6 +880,8 @@
             "title": "Soldier",
             "airDate": "2017-04-22",
             "durationMs": 1450141,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -791,6 +905,8 @@
             "title": "Historia",
             "airDate": "2017-04-29",
             "durationMs": 1450141,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -814,6 +930,8 @@
             "title": "Warrior",
             "airDate": "2017-05-06",
             "durationMs": 1450141,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -837,6 +955,8 @@
             "title": "Close Combat",
             "airDate": "2017-05-13",
             "durationMs": 1450184,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -860,6 +980,8 @@
             "title": "The Hunters",
             "airDate": "2017-05-20",
             "durationMs": 1450056,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -883,6 +1005,8 @@
             "title": "Opening",
             "airDate": "2017-05-27",
             "durationMs": 1450099,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -906,6 +1030,8 @@
             "title": "Children",
             "airDate": "2017-06-03",
             "durationMs": 1450269,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -929,6 +1055,8 @@
             "title": "Charge",
             "airDate": "2017-06-10",
             "durationMs": 1450141,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -952,6 +1080,8 @@
             "title": "Scream",
             "airDate": "2017-06-17",
             "durationMs": 1420147,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -988,6 +1118,8 @@
             "title": "Smoke Signal",
             "airDate": "2018-07-22",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1011,6 +1143,8 @@
             "title": "Pain",
             "airDate": "2018-07-29",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1034,6 +1168,8 @@
             "title": "Old Story",
             "airDate": "2018-08-05",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1057,6 +1193,8 @@
             "title": "Trust",
             "airDate": "2018-08-12",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1080,6 +1218,8 @@
             "title": "Reply",
             "airDate": "2018-08-19",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1103,6 +1243,8 @@
             "title": "Sin",
             "airDate": "2018-08-26",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1126,6 +1268,8 @@
             "title": "Wish",
             "airDate": "2018-09-02",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1149,6 +1293,8 @@
             "title": "Outside the Walls of Orvud District",
             "airDate": "2018-09-09",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1172,6 +1318,8 @@
             "title": "Ruler of the Walls",
             "airDate": "2018-09-16",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1195,6 +1343,8 @@
             "title": "Friends",
             "airDate": "2018-09-23",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1218,6 +1368,8 @@
             "title": "Bystander",
             "airDate": "2018-10-07",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1241,6 +1393,8 @@
             "title": "Night of the Battle to Retake the Wall",
             "airDate": "2018-10-14",
             "durationMs": 1420104,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1264,6 +1418,8 @@
             "title": "The Town Where Everything Began",
             "airDate": "2019-04-28",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1287,6 +1443,8 @@
             "title": "Thunder Spears",
             "airDate": "2019-05-05",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1310,6 +1468,8 @@
             "title": "Descent",
             "airDate": "2019-05-12",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1333,6 +1493,8 @@
             "title": "Perfect Game",
             "airDate": "2019-05-19",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1356,6 +1518,8 @@
             "title": "Hero",
             "airDate": "2019-05-26",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1379,6 +1543,8 @@
             "title": "Midnight Sun",
             "airDate": "2019-06-02",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1402,6 +1568,8 @@
             "title": "The Basement",
             "airDate": "2019-06-09",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1425,6 +1593,8 @@
             "title": "That Day",
             "airDate": "2019-06-16",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1448,6 +1618,8 @@
             "title": "Attack Titan",
             "airDate": "2019-06-23",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1471,6 +1643,8 @@
             "title": "The Other Side of the Wall",
             "airDate": "2019-06-30",
             "durationMs": 1420104,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "es-ES", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -1507,6 +1681,8 @@
             "title": "The Other Side of the Sea",
             "airDate": "2020-12-06",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1542,6 +1718,8 @@
             "title": "Midnight Train",
             "airDate": "2020-12-13",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1577,6 +1755,8 @@
             "title": "The Door of Hope",
             "airDate": "2020-12-20",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1612,6 +1792,8 @@
             "title": "From One Hand to Another",
             "airDate": "2020-12-27",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1647,6 +1829,8 @@
             "title": "Declaration of War",
             "airDate": "2021-01-10",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1682,6 +1866,8 @@
             "title": "The War Hammer Titan",
             "airDate": "2021-01-17",
             "durationMs": 1435037,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1717,6 +1903,8 @@
             "title": "Assault",
             "airDate": "2021-01-24",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1752,6 +1940,8 @@
             "title": "Assassin's Bullet",
             "airDate": "2021-01-31",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1787,6 +1977,8 @@
             "title": "Brave Volunteers",
             "airDate": "2021-02-07",
             "durationMs": 1435080,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1822,6 +2014,8 @@
             "title": "A Sound Argument",
             "airDate": "2021-02-14",
             "durationMs": 1435208,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1857,6 +2051,8 @@
             "title": "Deceiver",
             "airDate": "2021-02-21",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1892,6 +2088,8 @@
             "title": "Guides",
             "airDate": "2021-02-28",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -1927,6 +2125,8 @@
             "title": "Children of the Forest",
             "airDate": "2021-03-07",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -1953,6 +2153,8 @@
             "title": "Savagery",
             "airDate": "2021-03-21",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -1979,6 +2181,8 @@
             "title": "Sole Salvation",
             "airDate": "2021-03-21",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2005,6 +2209,8 @@
             "title": "Above and Below",
             "airDate": "2021-03-28",
             "durationMs": 1420104,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2031,6 +2237,8 @@
             "title": "Judgment",
             "airDate": "2022-01-09",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2057,6 +2265,8 @@
             "title": "Sneak Attack",
             "airDate": "2022-01-16",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2083,6 +2293,8 @@
             "title": "Two Brothers",
             "airDate": "2022-01-23",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2109,6 +2321,8 @@
             "title": "Memories of the Future",
             "airDate": "2022-01-30",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2135,6 +2349,8 @@
             "title": "From You, 2,000 Years Ago",
             "airDate": "2022-02-06",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2161,6 +2377,8 @@
             "title": "Thaw",
             "airDate": "2022-02-13",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2187,6 +2405,8 @@
             "title": "Sunset",
             "airDate": "2022-02-20",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2213,6 +2433,8 @@
             "title": "Pride",
             "airDate": "2022-02-27",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2239,6 +2461,8 @@
             "title": "Night of the End",
             "airDate": "2022-03-06",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2265,6 +2489,8 @@
             "title": "Traitor",
             "airDate": "2022-03-13",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2291,6 +2517,8 @@
             "title": "Retrospective",
             "airDate": "2022-03-20",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2317,6 +2545,8 @@
             "title": "The Dawn of Humanity",
             "airDate": "2022-04-03",
             "durationMs": 1420104,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE", "fr-FR", "es-ES"],
             "subtitleLocales": [
               "en-US",
@@ -2343,6 +2573,8 @@
             "title": "Attack on Titan Final Season THE FINAL CHAPTERS Special 1",
             "airDate": "2023-03-04",
             "durationMs": 3655083,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "de-DE", "pt-BR", "es-419", "en-US", "es-ES", "fr-FR"],
             "subtitleLocales": [
               "en-US",
@@ -2369,6 +2601,8 @@
             "title": "Attack on Titan Final Season THE FINAL CHAPTERS Special 2",
             "airDate": "2023-11-05",
             "durationMs": 5095019,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "de-DE", "pt-BR", "es-419", "en-US", "es-ES", "fr-FR"],
             "subtitleLocales": [
               "en-US",
@@ -2405,6 +2639,8 @@
             "title": "Attack on Titan: THE LAST ATTACK",
             "airDate": "2025-04-17",
             "durationMs": 8649650,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "de-DE", "es-419", "pt-BR", "en-US", "pl-PL"],
             "subtitleLocales": [
               "en-US",
@@ -2440,6 +2676,8 @@
             "title": "Ilse's Notebook: Memoirs of a Scout Regiment Member",
             "airDate": "2013-12-09",
             "durationMs": 1399091,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "es-419", "pt-BR", "en-US", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2462,6 +2700,8 @@
             "title": "The Sudden Visitor: The Torturous Curse of Youth",
             "airDate": "2014-04-09",
             "durationMs": 1523955,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "pt-BR", "es-419", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2484,6 +2724,8 @@
             "title": "Distress",
             "airDate": "2014-08-08",
             "durationMs": 1436915,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "es-419", "pt-BR", "en-US", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2506,6 +2748,8 @@
             "title": "No Regrets: Part 1",
             "airDate": "2014-12-09",
             "durationMs": 1443549,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "es-419", "pt-BR", "en-US", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2528,6 +2772,8 @@
             "title": "No Regrets: Part 2",
             "airDate": "2015-04-09",
             "durationMs": 1799240,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "pt-BR", "es-419", "en-US", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2550,6 +2796,8 @@
             "title": "Lost Girls: Wall Sina, Goodbye: Part 1",
             "airDate": "2017-12-09",
             "durationMs": 1433117,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "es-419", "pt-BR", "en-US", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2572,6 +2820,8 @@
             "title": "Lost Girls: Wall Sina, Goodbye: Part 2",
             "airDate": "2018-04-09",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "pt-BR", "es-419", "en-US", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2594,6 +2844,8 @@
             "title": "Lost Girls: Lost in the Cruel World",
             "airDate": "2018-08-09",
             "durationMs": 1435123,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": ["ja-JP", "en-US", "es-419", "pt-BR", "de-DE"],
             "subtitleLocales": [
               "en-US",
@@ -2639,6 +2891,8 @@
             "title": "The Journey's End",
             "airDate": "2023-09-29",
             "durationMs": 1559935,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2681,6 +2935,8 @@
             "title": "It Didn't Have to Be Magic...",
             "airDate": "2023-09-29",
             "durationMs": 1560019,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2723,6 +2979,8 @@
             "title": "Killing Magic",
             "airDate": "2023-09-29",
             "durationMs": 1469970,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2765,6 +3023,8 @@
             "title": "The Land Where Souls Rest",
             "airDate": "2023-09-29",
             "durationMs": 1559852,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2807,6 +3067,8 @@
             "title": "Phantoms of the Dead",
             "airDate": "2023-10-06",
             "durationMs": 1469970,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2849,6 +3111,8 @@
             "title": "The Hero of the Village",
             "airDate": "2023-10-13",
             "durationMs": 1469970,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2891,6 +3155,8 @@
             "title": "Like a Fairy Tale",
             "airDate": "2023-10-20",
             "durationMs": 1470096,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2933,6 +3199,8 @@
             "title": "Frieren the Slayer",
             "airDate": "2023-10-27",
             "durationMs": 1469929,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -2975,6 +3243,8 @@
             "title": "Aura the Guillotine",
             "airDate": "2023-11-03",
             "durationMs": 1470012,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3017,6 +3287,8 @@
             "title": "A Powerful Mage",
             "airDate": "2023-11-10",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "fr-FR",
@@ -3059,6 +3331,8 @@
             "title": "Winter in the Northern Lands",
             "airDate": "2023-11-17",
             "durationMs": 1469970,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3101,6 +3375,8 @@
             "title": "A Real Hero",
             "airDate": "2023-11-24",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3143,6 +3419,8 @@
             "title": "Aversion to One's Own Kind",
             "airDate": "2023-12-01",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3185,6 +3463,8 @@
             "title": "Privilege of the Young",
             "airDate": "2023-12-08",
             "durationMs": 1469970,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3227,6 +3507,8 @@
             "title": "Smells like Trouble",
             "airDate": "2023-12-15",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "fr-FR",
@@ -3269,6 +3551,8 @@
             "title": "Long-Lived Friends",
             "airDate": "2023-12-22",
             "durationMs": 1446030,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "fr-FR",
@@ -3311,6 +3595,8 @@
             "title": "Take Care",
             "airDate": "2024-01-05",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3353,6 +3639,8 @@
             "title": "First-Class Mage Exam",
             "airDate": "2024-01-12",
             "durationMs": 1470012,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3395,6 +3683,8 @@
             "title": "Well-Laid Plans",
             "airDate": "2024-01-19",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3437,6 +3727,8 @@
             "title": "Necessary Killing",
             "airDate": "2024-01-26",
             "durationMs": 1469887,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3479,6 +3771,8 @@
             "title": "The World of Magic",
             "airDate": "2024-02-02",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3521,6 +3815,8 @@
             "title": "Future Enemies",
             "airDate": "2024-02-09",
             "durationMs": 1470012,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3563,6 +3859,8 @@
             "title": "Conquering the Labyrinth",
             "airDate": "2024-02-16",
             "durationMs": 1470012,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3605,6 +3903,8 @@
             "title": "Perfect Replicas",
             "airDate": "2024-02-23",
             "durationMs": 1470054,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3647,6 +3947,8 @@
             "title": "A Fatal Vulnerability",
             "airDate": "2024-03-01",
             "durationMs": 1470012,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3689,6 +3991,8 @@
             "title": "The Height of Magic",
             "airDate": "2024-03-08",
             "durationMs": 1470012,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3731,6 +4035,8 @@
             "title": "An Era of Humans",
             "airDate": "2024-03-15",
             "durationMs": 1469970,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3773,6 +4079,8 @@
             "title": "It Would Be Embarrassing When We Met Again",
             "airDate": "2024-03-22",
             "durationMs": 1463089,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3828,6 +4136,8 @@
             "title": "Shall We Go, Then?",
             "airDate": "2026-01-16",
             "durationMs": 1440024,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3871,6 +4181,8 @@
             "title": "The Hero of the South",
             "airDate": "2026-01-23",
             "durationMs": 1439982,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3914,6 +4226,8 @@
             "title": "Somewhere She'd Like",
             "airDate": "2026-01-30",
             "durationMs": 1440024,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -3957,6 +4271,8 @@
             "title": "Other People's Homes",
             "airDate": "2026-02-06",
             "durationMs": 1439940,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -4000,6 +4316,8 @@
             "title": "Logistics in the Northern Plateau",
             "airDate": "2026-02-13",
             "durationMs": 1440024,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -4043,6 +4361,8 @@
             "title": "A Demon-Slaying Request",
             "airDate": "2026-02-27",
             "durationMs": 1439940,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -4086,6 +4406,8 @@
             "title": "The Divine Revolte",
             "airDate": "2026-03-06",
             "durationMs": 1440024,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -4129,6 +4451,8 @@
             "title": "A Magnificent End",
             "airDate": "2026-03-13",
             "durationMs": 1439940,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -4172,6 +4496,8 @@
             "title": "Himmel’s Memoirs",
             "airDate": "2026-03-20",
             "durationMs": 1440024,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",
@@ -4215,6 +4541,8 @@
             "title": "A Beautiful Sight",
             "airDate": "2026-03-27",
             "durationMs": 1430139,
+            "description": null,
+            "thumbnail": null,
             "audioLocales": [
               "ja-JP",
               "en-US",

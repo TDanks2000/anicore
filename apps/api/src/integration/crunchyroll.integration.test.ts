@@ -185,7 +185,13 @@ describe("Crunchyroll episode language tracks", () => {
     expect(mapped[0]).toEqual({ number: 1, providerId: "G14U4XX4N" });
 
     const [first, second] = await db.select().from(episodes).orderBy(episodes.number).limit(2);
-    expect(first).toMatchObject({ titleEnglish: "Asteroid Blues", lengthMinutes: 25 });
+    expect(first).toMatchObject({
+      titleEnglish: "Asteroid Blues",
+      lengthMinutes: 25,
+      synopsis: "Spike and Jet head to Tijuana.",
+      airDate: "1998-10-23",
+      thumbnail: "https://imgsrv.crunchyroll.com/bebop-1.jpg",
+    });
     expect(second).toMatchObject({ title: "Stray Dog Strut", titleEnglish: "Stray Dog Strut" });
     expect(second!.lengthMinutes).toBe(22);
   });

@@ -103,12 +103,8 @@ export async function syncDubStatusForAnime(animeId: number): Promise<DubSyncRes
     .select({
       animeId: animeMappings.animeId,
       anilistId: animeMappings.providerId,
-      slug: anime.slug,
-      titleRomaji: anime.titleRomaji,
-      titleEnglish: anime.titleEnglish,
     })
     .from(animeMappings)
-    .innerJoin(anime, eq(animeMappings.animeId, anime.id))
     .where(and(eq(animeMappings.provider, "anilist"), eq(animeMappings.animeId, animeId)));
 
   if (rows.length !== 1) {
@@ -116,13 +112,7 @@ export async function syncDubStatusForAnime(animeId: number): Promise<DubSyncRes
   }
   const row = rows[0]!;
 
-  return syncDubStatus({
-    animeId: row.animeId,
-    anilistId: row.anilistId,
-    slug: row.slug,
-    titleRomaji: row.titleRomaji,
-    titleEnglish: row.titleEnglish ?? null,
-  });
+  return syncDubStatus(row);
 }
 
 /** Providers fail independently so a schedule outage cannot suppress cast evidence. */

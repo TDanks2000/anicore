@@ -49,6 +49,7 @@ export interface TvdbEpisodeBase {
   seasonNumber?: number;
   overview?: string;
   aired?: string;
+  image?: string | null;
 }
 
 let tokenCache: { token: string; expiresAt: number } | null = null;

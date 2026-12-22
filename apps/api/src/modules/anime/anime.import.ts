@@ -1,5 +1,7 @@
 import { anilistClient } from "@anicore/providers/anilist/client";
 import { syncAnilistAnime } from "@anicore/providers/anilist/sync";
+import { syncAniZip } from "@anicore/providers/anizip/sync";
+import { fillEpisodeStills } from "@anicore/providers/episode-stills";
 import { withAnilistRetry } from "@anicore/providers/lib/anilist-rate-limit";
 import { appendAnilistId } from "@anicore/providers/lib/cache";
 
@@ -27,11 +29,18 @@ async function runImport(anilistId: number): Promise<AnimeImportResult> {
     const result = await withAnilistRetry(() => syncAnilistAnime(anilistId));
     // Queue the ID so the scheduled sync keeps it fresh and runs provider plugins.
     appendAnilistId(anilistId);
+    // Enrichment is repeated by the scheduled sync, so its failure keeps the import.
+    await syncAniZip(result.animeId, String(anilistId)).catch((error: unknown) =>
+      console.warn(
+        `AniZip enrichment for AniList ${anilistId}: ${error instanceof Error ? error.message : String(error)}`,
+      ),
+    );
     const languageSync = await syncLanguageStatusForAnime(result.animeId);
     for (const error of languageSync.errors)
       console.warn(`Language enrichment for AniList ${anilistId}: ${error}`);
     for (const warning of languageSync.warnings)
       console.warn(`Optional language provider for AniList ${anilistId}: ${warning}`);
+    await fillEpisodeStills(result.animeId, result.data);
     return { created: result.created, anime: await getAnime(result.animeId), languageSync };
   } catch (error) {
     if (error instanceof HttpError) throw error;
