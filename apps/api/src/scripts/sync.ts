@@ -485,13 +485,7 @@ async function runDryRun(): Promise<void> {
       try {
         return {
           status: "ok" as const,
-          data: (
-            await withAnilistRetry(
-              () => fetchAnilistAnime(id),
-              () => reportIssue("rate-limit"),
-              controlSleep,
-            )
-          ).data,
+          data: (await withAnilistRetry(() => fetchAnilistAnime(id), undefined, controlSleep)).data,
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -912,7 +906,7 @@ async function main(): Promise<void> {
         monitor?.event("info", message, { stage: "runtime-config" });
       },
     },
-    async (id, index, reportIssue, bar) => {
+    async (id, index, _reportIssue, bar) => {
       monitor?.stage("anilist-fetch", index, id);
       let data: ProviderAnimeData | null;
       try {
@@ -947,11 +941,7 @@ async function main(): Promise<void> {
           (data: ProviderAnimeData | null) => (data ? animeRefreshTtl(data) : 30 * 24 * 3600_000),
           () => {
             requestedSourceIds.add(id);
-            return withAnilistRetry(
-              () => fetchAnilistAnime(id),
-              () => reportIssue("rate-limit"),
-              controlSleep,
-            ).then(
+            return withAnilistRetry(() => fetchAnilistAnime(id), undefined, controlSleep).then(
               (fetched) => {
                 fetchedCasts.set(id, fetched.cast);
                 return fetched.data;

@@ -132,6 +132,42 @@ describe("AniList anime fetch", () => {
     }
   });
 
+  test("anime requested together share one request, and an absent one is asked for alone", async () => {
+    const bodies: Array<{ ids?: number[]; id?: number }> = [];
+    respondWith((_call, body) => {
+      const { variables } = JSON.parse(body);
+      bodies.push(variables);
+      return variables.ids
+        ? Response.json({ data: { Page: { media: [{ ...media, id: 3 }, media] } } })
+        : Response.json({ errors: [{ message: "Not Found." }] }, { status: 404 });
+    });
+    const results = await Promise.allSettled([1, 2, 3, 1].map(fetchAnilistAnime));
+    expect(bodies).toMatchObject([{ ids: [1, 2, 3], size: 3 }, { id: 2 }]);
+    expect(
+      results.map((result) =>
+        result.status === "fulfilled" ? result.value.data.providerId : null,
+      ),
+    ).toEqual(["1", null, "3", "1"]);
+    expect(String((results[1] as PromiseRejectedResult).reason)).toContain("404");
+  });
+
+  test("a batch AniList cannot answer is fetched one by one; a refused one is not", async () => {
+    respondWith((_call, body) => {
+      const { variables } = JSON.parse(body);
+      return variables.ids
+        ? Response.json({ data: null, errors: [{ message: "Internal Server Error" }] })
+        : Response.json({ data: { Media: { ...media, id: variables.id } } });
+    });
+    const fetched = await Promise.all([1, 2].map(fetchAnilistAnime));
+    expect(fetched.map(({ data }) => data.providerId)).toEqual(["1", "2"]);
+
+    sentAt = [];
+    respondWith(() => Response.json({}, { status: 429, headers: { "retry-after": "5" } }));
+    const refused = await Promise.allSettled([1, 2].map(fetchAnilistAnime));
+    expect(refused.map((result) => result.status)).toEqual(["rejected", "rejected"]);
+    expect(sentAt).toHaveLength(1);
+  });
+
   test("rejects a missing or different anime", async () => {
     for (const body of [
       { data: { Media: null } },

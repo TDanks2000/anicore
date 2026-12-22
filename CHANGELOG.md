@@ -2,7 +2,7 @@
 
 All notable changes to this project, newest first.
 
-- ⚡ Sync faster: one AniList request per anime instead of three, several anime matched at once, and all language sources queried together. Imports and language refreshes through the API are faster for the same reason.
+- ⚡ Sync faster: one AniList request for each group of anime instead of three per anime, several anime matched at once, and all language sources queried together. Imports and language refreshes through the API are faster for the same reason.
 - 🐛 Pace AniList requests by the limit it reports and wait exactly as long as it asks when refused, instead of assuming 90 requests a minute and pausing for a fixed minute.
 - 🐛 Run a database transaction again when SQLite refuses its commit as busy, instead of failing that anime until the next run.
 - 🐛 Treat a Cloudflare network block from Crunchyroll or Kitsu as that source being unavailable. Crunchyroll blocking the server's network failed every anime and asked again for each one; it now warns, keeps stored data and waits six hours.

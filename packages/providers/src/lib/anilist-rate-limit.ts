@@ -1,7 +1,7 @@
 import { log } from "./logger";
 import { waitForProvider } from "./provider-wait";
 
-/** Minimum time per ID in a batch; `anilistRequest` paces the requests themselves. */
+/** Minimum time per batch of IDs; `anilistRequest` paces the requests themselves. */
 export const ANILIST_RATE_MS = 1500;
 
 /** AniList refused a request and said how long to stay away. */

@@ -202,6 +202,27 @@ describe("SyncEngine.iterateParallel", () => {
     expect(calls.indexOf("fetch-start-4")).toBeLessThan(calls.indexOf("process-3"));
   });
 
+  test("a batch waits out one request budget, not one per ID", async () => {
+    const engine = new SyncEngine([]);
+    const waits: number[] = [];
+    await engine.iterateParallel(
+      {
+        ids: [1, 2, 3, 4],
+        startIndex: 0,
+        endIndex: 4,
+        label: "test",
+        concurrency: 2,
+        rateLimitMs: 10_000,
+        sleep: async (milliseconds) => waits.push(milliseconds),
+      },
+      async (id) => id,
+      async () => ({ outcome: "updated" }),
+    );
+    expect(waits).toHaveLength(1);
+    expect(waits[0]).toBeGreaterThan(9_000);
+    expect(waits[0]).toBeLessThanOrEqual(10_000);
+  });
+
   test("counts skipped outcomes separately from failures", async () => {
     const engine = new SyncEngine([]);
 

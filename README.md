@@ -242,7 +242,7 @@ Use `--parallel=1` to handle one entry at a time:
 bun run sync --parallel=1
 ```
 
-Each entry costs one AniList request (more only when its main cast exceeds 50 characters). Requests are paced by the per-minute limit AniList reports, and a refused request waits as long as AniList asks. AniList currently allows 30 a minute, so entries cannot be fetched faster than about one every 2.1 seconds. The sync temporarily falls back to one entry at a time when rate-limit or fetch errors become frequent.
+Entries fetched together share one AniList request (an entry needs more only when its main cast exceeds 50 characters). Requests are paced by the per-minute limit AniList reports, and a refused request waits as long as AniList asks. The sync temporarily falls back to one entry at a time when fetches keep failing.
 
 ### Dub and subtitle evidence
 
