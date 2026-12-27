@@ -1,9 +1,9 @@
-import { Anilist } from "@api-wrappers/anilist-wrapper";
+import { AniList } from "@api-wrappers/anilist-wrapper";
 import { AnilistRateLimitError } from "../../lib/anilist-rate-limit";
 import { formatHttpError } from "../../lib/http";
 import { waitForProvider } from "../../lib/provider-wait";
 
-export const anilistClient = new Anilist();
+export const anilistClient = new AniList();
 
 const ENDPOINT = "https://graphql.anilist.co";
 const MINUTE_MS = 60_000;

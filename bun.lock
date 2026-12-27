@@ -92,8 +92,8 @@
     },
   },
   "catalog": {
-    "@api-wrappers/anilist-wrapper": "4.0.1",
-    "@api-wrappers/tmdb-wrapper": "3.0.0",
+    "@api-wrappers/anilist-wrapper": "5.0.0",
+    "@api-wrappers/tmdb-wrapper": "4.0.0",
     "@biomejs/biome": "2.5.15",
     "@elysia/cors": "1.4.2",
     "@elysia/openapi": "1.4.16",
@@ -130,11 +130,11 @@
 
     "@anicore/web": ["@anicore/web@workspace:apps/web"],
 
-    "@api-wrappers/anilist-wrapper": ["@api-wrappers/anilist-wrapper@4.0.1", "", { "dependencies": { "@api-wrappers/api-core": "^1.1.1" } }, "sha512-g2TtdxW76GTMUSrvfIW3tjjIbzwnwK0WlSEjO8dmruuF7rTxinb1aaX6aeZ0+6g0ncKyfZSqeAt2aP7vCiXMzw=="],
+    "@api-wrappers/anilist-wrapper": ["@api-wrappers/anilist-wrapper@5.0.0", "", { "dependencies": { "@api-wrappers/api-core": "^2.0.0" } }, "sha512-oLDvBPcyxBhewLPQhHbzbI7D35/lHMUZfOt5uTklSfEQPS1AN8Zt5VQg8yLaWl4/+EJxK/WetRKzWug3jNbLvw=="],
 
-    "@api-wrappers/api-core": ["@api-wrappers/api-core@1.1.1", "", { "peerDependencies": { "typescript": "^5 || ^6" } }, "sha512-4mibuUCo4La+Q5l+6gRP/rMWryvXQZY4lONNVINjhFYxqwgHOHvcMXLJ0RYVYWH4g46eVhcFm8rxYv3PzRurZg=="],
+    "@api-wrappers/api-core": ["@api-wrappers/api-core@2.0.0", "", {}, "sha512-8SZU9aQg0SwYAHolahHTkDWmOfOVaYiEQwEuqHyciwCaHGRtsd3CxNdymTXO86T0tgh2gIVSyyXq8p034XYv9A=="],
 
-    "@api-wrappers/tmdb-wrapper": ["@api-wrappers/tmdb-wrapper@3.0.0", "", { "dependencies": { "@api-wrappers/api-core": "^1.1.0" } }, "sha512-dVHypwHtSqVSs9ONKuSTEgvUPnD4BRlJkUBGu2lNl8aSLq/8VihuTHqtHYDsXYXK/2TrPk3PkBUoS0wVLhEGQg=="],
+    "@api-wrappers/tmdb-wrapper": ["@api-wrappers/tmdb-wrapper@4.0.0", "", { "dependencies": { "@api-wrappers/api-core": "^2.0.0" } }, "sha512-3puCdtuYklgxYGX5B3+ZC3emzUKuXMAdWpuNKbIGb6AyYAfyWfZG+N4kITvDH5NVmtduVf/Lln46XLVtrA6Pkg=="],
 
     "@biomejs/biome": ["@biomejs/biome@2.5.15", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.5.15", "@biomejs/cli-darwin-x64": "2.5.15", "@biomejs/cli-linux-arm64": "2.5.15", "@biomejs/cli-linux-arm64-musl": "2.5.15", "@biomejs/cli-linux-x64": "2.5.15", "@biomejs/cli-linux-x64-musl": "2.5.15", "@biomejs/cli-win32-arm64": "2.5.15", "@biomejs/cli-win32-x64": "2.5.15" }, "bin": { "biome": "bin/biome" } }, "sha512-WZTW4slm/pdkh92K6t/3aEN++44JD1PQ7squ7RCMLI1flHGl43DVOIGXvCjHiZgBMO1V4uYxoFNtqrIA4qGuIQ=="],
 

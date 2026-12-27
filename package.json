@@ -11,8 +11,8 @@
     ],
     "catalog": {
       "@biomejs/biome": "2.5.15",
-      "@api-wrappers/anilist-wrapper": "4.0.1",
-      "@api-wrappers/tmdb-wrapper": "3.0.0",
+      "@api-wrappers/anilist-wrapper": "5.0.0",
+      "@api-wrappers/tmdb-wrapper": "4.0.0",
       "@elysia/cors": "1.4.2",
       "@libsql/client": "0.18.0",
       "@elysia/openapi": "1.4.16",
