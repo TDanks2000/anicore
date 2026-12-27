@@ -112,7 +112,6 @@ async function resolveStoredMatch(
 
   const season = await client.tvSeasons.details(
     { tvShowID: parsed.showId, seasonNumber: parsed.seasonNumber },
-    undefined,
     { language: "en-US" },
   );
   const titledEpisodes = titledEpisodesForSeason(parsed.showId, parsed.seasonNumber, season);
@@ -204,7 +203,7 @@ export async function fetchTmdbEpisodeTitles(
   const seasonCandidates: Array<{ value: TitleSourceMatch; score: number }> = [];
 
   for (const candidate of rankedShows) {
-    const show = await client.tvShows.details(candidate.id, undefined, "en-US");
+    const show = await client.tvShows.details(candidate.id, { language: "en-US" });
 
     const rankedSeasons = show.seasons
       .filter((season: Season) => season.season_number > 0)
@@ -218,7 +217,6 @@ export async function fetchTmdbEpisodeTitles(
     for (const { season } of rankedSeasons) {
       const details: SeasonDetails = await client.tvSeasons.details(
         { tvShowID: candidate.id, seasonNumber: season.season_number },
-        undefined,
         { language: "en-US" },
       );
       const titledEpisodes = titledEpisodesForSeason(candidate.id, season.season_number, details);
